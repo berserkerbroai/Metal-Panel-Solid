@@ -3,8 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#0c120e" />
-  <title>METAL PANEL SOLID // HUD v5.3 // K2 + NOM-001-SEDE</title>
+  <meta name="theme-color" content="#0d120e" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Metal Panel Solid" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png" />
+  <link rel="apple-touch-icon" href="./icon.png" />
+  <title>METAL PANEL SOLID // HUD v5.4 // K2 + NOM-001-SEDE</title>
   <style>
     :root {
       --bg: #0c120e;
@@ -122,15 +131,22 @@
     }
     .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
     .brand-logo {
-      width: 44px;
-      height: 44px;
+      width: 46px;
+      height: 46px;
       flex-shrink: 0;
-      border-radius: 9px;
+      border-radius: 10px;
       background: #101913;
       border: 1.5px solid var(--border-hi);
       display: flex;
       align-items: center;
       justify-content: center;
+      overflow: hidden;
+    }
+    .brand-logo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
     }
     .brand-title {
       margin: 0;
@@ -643,6 +659,48 @@
       color: var(--muted);
     }
 
+    /* Visual Rail Fit Diagram (Riel Solo vs Riel + Cacho) */
+    .rail-fit-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .rail-fit-box.ok { border-color: rgba(74, 222, 128, 0.65); }
+    .rail-fit-box.ext { border-color: rgba(230, 184, 76, 0.78); }
+    .rail-fit-track {
+      width: 100%;
+      height: 26px;
+      display: flex;
+      align-items: stretch;
+      background: #070b08;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      overflow: hidden;
+    }
+    .rf-seg {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      padding: 0 4px;
+    }
+    .rf-solo { background: rgba(74, 222, 128, 0.85); color: #07120a; }
+    .rf-full { background: var(--cyan); color: #07120a; }
+    .rf-ext { background: var(--red); color: #ffffff; flex: 0 0 28px; font-size: 9px; padding: 0; border-left: 1px solid #0c120e; border-right: 1px solid #0c120e; }
+    .rf-cacho { background: var(--amber); color: #07120a; }
+    .rf-leftover {
+      background: repeating-linear-gradient(-45deg, #0c120e, #0c120e 4px, #1a261e 4px, #1a261e 8px);
+      color: var(--muted);
+    }
+
     /* BOM Rows */
     .bom-row {
       display: flex;
@@ -878,26 +936,12 @@
     <div class="hud-top">
       <div class="brand">
         <div class="brand-logo" aria-label="Metal Panel Solid Logo">
-          <svg viewBox="0 0 64 64" width="38" height="38" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M32 3L57 11V33C57 47 45 56 32 61C19 56 7 47 7 33V11L32 3Z" fill="#0e1610" stroke="#4f6b56" stroke-width="2.2"/>
-            <!-- Stealth fox ear silhouette behind frame -->
-            <path d="M13 24L18 14L23 21L13 24Z" fill="#2a3d30" stroke="#44dbc8" stroke-width="1.1"/>
-            <!-- Aluminum rail truss -->
-            <path d="M16 48H48M43 22V48M22 43L43 22" stroke="#8fa390" stroke-width="2" stroke-linecap="round"/>
-            <!-- Angled solar panel -->
-            <polygon points="15,41 29,17 47,22 33,46" fill="#132b36" stroke="#44dbc8" stroke-width="2" stroke-linejoin="round"/>
-            <line x1="22" y1="29" x2="40" y2="34" stroke="#44dbc8" stroke-width="1.1" stroke-opacity="0.75"/>
-            <line x1="23" y1="43" x2="37" y2="19" stroke="#44dbc8" stroke-width="1.1" stroke-opacity="0.75"/>
-            <!-- Iconic Red ! Alert -->
-            <rect x="44" y="8" width="11" height="15" rx="2" fill="#e04f4f"/>
-            <rect x="48.3" y="10.5" width="2.4" height="6.8" fill="#ffffff"/>
-            <rect x="48.3" y="18.8" width="2.4" height="2.2" fill="#ffffff"/>
-          </svg>
+          <img src="./icon.png" alt="Metal Panel Solid Logo" />
         </div>
         <div style="min-width:0;">
           <h1 class="brand-title">METAL PANEL <span>SOLID</span></h1>
           <div class="brand-sub">
-            <span>HUD v5.3 // FREQ 140.85</span>
+            <span>HUD v5.4 // FREQ 140.85</span>
             <span id="sysStatusPill" class="sys-pill"><span class="sys-dot"></span>INIT...</span>
             <span id="autoSavePill" class="save-pill"><span class="sys-dot"></span>GUARDADO</span>
           </div>
@@ -915,6 +959,7 @@
         <button type="button" data-action="load-factory" data-preset="8p" id="btnPreset8p" class="preset-mini active-preset">8P</button>
         <button type="button" data-action="load-factory" data-preset="16p" id="btnPreset16p" class="preset-mini">16P</button>
         <button type="button" data-action="open-presets" id="btnOpenPresets" class="btn-presets-main">★ PRESETS (0)</button>
+        <button type="button" data-action="install-pwa" id="btnInstallPwa" class="preset-mini hidden" style="border-color:var(--cyan);color:var(--cyan);">📲 INSTALAR</button>
       </div>
     </div>
 
@@ -1154,6 +1199,22 @@
               ⚠ ESTRUCTURA ELEVADA (&gt; 40 cm): Agregar <strong>contraventeos diagonales</strong> y evaluar sub-estructura en <strong>PTR / acero estructural</strong> para librar equipos y resistir viento.
             </div>
           </div>
+
+          <!-- 6. Largo del Riel K2 (Riel Solo vs Riel + Cacho) -->
+          <div style="border-top:1px solid var(--border); padding-top:14px;">
+            <div class="sec-head">
+              <span class="sec-label">6. Largo del Riel K2 (E-O)</span>
+              <span id="lblRailFitMode" class="sec-badge">RIEL SOLO (0 EXT.)</span>
+            </div>
+            <div class="grid-5" style="margin-bottom:8px;">
+              <button type="button" data-action="set-rail-quick" data-cm="427" class="tac-btn rail-quick-btn">4.27 m</button>
+              <button type="button" data-action="set-rail-quick" data-cm="460" class="tac-btn rail-quick-btn">4.60 m</button>
+              <button type="button" data-action="set-rail-quick" data-cm="470" class="tac-btn rail-quick-btn">4.70 m</button>
+              <button type="button" data-action="set-rail-quick" data-cm="480" class="tac-btn rail-quick-btn active">4.80 m</button>
+              <input id="inputRailLenQuick" type="number" min="150" max="750" step="1" value="480" style="text-align:center;padding:6px 4px;font-size:12px;" title="Largo manual de riel" />
+            </div>
+            <div id="railFitVizMision" class="rail-fit-box ok"></div>
+          </div>
         </div>
       </div>
 
@@ -1216,8 +1277,9 @@
               <option value="se144_550" selected>SE-182 550W (144 cel) — 230.0 × 114.4 cm</option>
               <option value="se156_600">SE-182 600W (156 cel) — 248.6 × 114.4 cm</option>
               <option value="mod_625">Alta Potencia 625W (Isc 16.15A) — 238.4 × 113.4 cm</option>
+              <option value="se144_460">SE-166 460W (144 cel) — 210.8 × 104.8 cm</option>
               <option value="se120_450">SE-182 450W (120 cel) — 192.8 × 114.4 cm</option>
-              <option value="se108_410">SE-182 410W (108 cel) — 174.2 × 114.4 cm</option>
+              <option value="se108_420">SE-182 420W (108 cel) — 174.2 × 114.4 cm</option>
               <option value="custom">Personalizado (medidas manuales)</option>
             </select>
           </div>
@@ -1233,18 +1295,29 @@
             </div>
           </div>
 
+          <div class="grid-2">
+            <div>
+              <div class="mono" style="font-size:10px;color:var(--muted);margin-bottom:4px;">Separación Clamps (<span class="unit-label">cm</span>)</div>
+              <input id="inputClampGap" type="number" min="0" max="5" step="0.1" value="1.5" class="w-full" />
+            </div>
+            <div>
+              <div class="mono" style="font-size:10px;color:var(--muted);margin-bottom:4px;">Margen Extremos (<span class="unit-label">cm</span>)</div>
+              <input id="inputEndMargin" type="number" min="0" max="10" step="0.5" value="4.0" class="w-full" />
+            </div>
+          </div>
+
           <div>
             <div class="mono" style="font-size:11px;color:var(--text);margin-bottom:5px;font-weight:700;">LARGO COMERCIAL RIEL K2 CROSSRAIL</div>
             <select id="selectRailPreset" class="w-full" style="margin-bottom:8px;">
-              <option value="470" selected>4.70 m — Comercial (Estándar Obra)</option>
+              <option value="480" selected>4.80 m — Comercial (Cabe 4P sin extensión)</option>
+              <option value="470">4.70 m — Comercial (Estándar Obra)</option>
               <option value="460">4.60 m — CrossRail 48-X (PN 4000199)</option>
               <option value="427">4.27 m — CrossRail 48-X (PN 4000674)</option>
-              <option value="480">4.80 m — Comercial</option>
               <option value="422">4.22 m (166") — CrossRail 48-XL (PN 4000695)</option>
               <option value="custom">Personalizado</option>
             </select>
             <div class="stepper-box" style="height:42px;">
-              <input id="inputRailLen" type="number" min="150" max="750" step="0.5" value="470" style="font-size:14px;" />
+              <input id="inputRailLen" type="number" min="150" max="750" step="0.5" value="480" style="font-size:14px;" />
               <span class="stepper-unit unit-label">cm</span>
             </div>
           </div>
@@ -1337,6 +1410,7 @@
           <span id="lblTotalPieces" class="mono c-amber" style="font-size:11px;">-- PIEZAS</span>
         </div>
         <div class="mgs-body" style="gap:10px;">
+          <div id="railFitVizCortes" class="rail-fit-box ok"></div>
           <div id="cutListContainer" class="stack" style="gap:7px;"></div>
           <div id="eoNoticeBox" class="alert-cyan"></div>
         </div>
@@ -1804,10 +1878,9 @@
 
     const CM_PER_IN = 2.54;
     const SAW_KERF_CM = 0.3;
-    const END_OVERHANG_CM = 4.5;
     const JUAREZ_DECLINATION = 7.6;
-    const STORAGE_AUTOSAVE_KEY = 'mps_v53_autosave';
-    const STORAGE_PRESETS_KEY = 'mps_v53_presets';
+    const STORAGE_AUTOSAVE_KEY = 'mps_v54_autosave';
+    const STORAGE_PRESETS_KEY = 'mps_v54_presets';
 
     // Safe Storage Wrapper with automatic in-memory fallback (never crashes in restricted WebViews/iframes)
     const memStore = {};
@@ -1841,8 +1914,9 @@
       se144_550: { name: 'SE-182 550W (144 cel)', h: 230.0, w: 114.4, j: 53.0, k: 62.0, voc: 49.7, isc: 13.98, watts: 550 },
       se156_600: { name: 'SE-182 600W (156 cel)', h: 248.6, w: 114.4, j: 57.0, k: 67.0, voc: 53.9, isc: 14.12, watts: 600 },
       mod_625:   { name: 'Alta Potencia 625W', h: 238.4, w: 113.4, j: 52.0, k: 60.0, voc: 52.8, isc: 16.15, watts: 625 },
+      se144_460: { name: 'SE-166 460W (144 cel)', h: 210.8, w: 104.8, j: 49.0, k: 52.0, voc: 50.4, isc: 11.61, watts: 460 },
       se120_450: { name: 'SE-182 450W (120 cel)', h: 192.8, w: 114.4, j: 44.5, k: 48.0, voc: 40.8, isc: 13.91, watts: 450 },
-      se108_410: { name: 'SE-182 410W (108 cel)', h: 174.2, w: 114.4, j: 40.5, k: 45.0, voc: 36.7, isc: 14.01, watts: 410 },
+      se108_420: { name: 'SE-182 420W (108 cel)', h: 174.2, w: 114.4, j: 40.5, k: 45.0, voc: 36.9, isc: 14.22, watts: 420 },
     };
 
     const RAIL_PNS = {
@@ -1878,7 +1952,9 @@
         panelModel: 'se144_550',
         panelH: 230.0,
         panelW: 114.4,
-        railLenCm: 470,
+        clampGapCm: 1.5,
+        endMarginCm: 4.0,
+        railLenCm: 480,
         supportMode: 'practical', // 'practical' | 'k2_72'
         legMat: 'rail', // 'rail' | 'ptr'
         targetSpanCm: 140,
@@ -1921,6 +1997,8 @@
       out.panelModel = typeof raw.panelModel === 'string' ? raw.panelModel : def.panelModel;
       out.panelH = clampNum(raw.panelH, 50, 300, def.panelH);
       out.panelW = clampNum(raw.panelW, 30, 200, def.panelW);
+      out.clampGapCm = clampNum(raw.clampGapCm, 0, 5, def.clampGapCm);
+      out.endMarginCm = clampNum(raw.endMarginCm, 0, 10, def.endMarginCm);
       out.railLenCm = clampNum(raw.railLenCm, 150, 750, def.railLenCm);
       out.supportMode = raw.supportMode === 'k2_72' ? 'k2_72' : 'practical';
       out.legMat = raw.legMat === 'ptr' ? 'ptr' : 'rail';
@@ -1977,6 +2055,19 @@
     };
     let savedPresets = [];
     let cache = null;
+    let deferredInstallPrompt = null;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      const btn = byId('btnInstallPwa');
+      if (btn) btn.classList.remove('hidden');
+    });
+    window.addEventListener('appinstalled', () => {
+      deferredInstallPrompt = null;
+      const btn = byId('btnInstallPwa');
+      if (btn) btn.classList.add('hidden');
+      showToast('[ APP INSTALADA EN DISPOSITIVO ]');
+    });
     let toastTimer = null;
     let saveFlashTimer = null;
     let audioCtx = null;
@@ -2174,13 +2265,34 @@
       const rad = (tilt * Math.PI) / 180;
       const pW = Math.max(30, s.panelW);
       const pH = Math.max(50, s.panelH);
-      const gap = 2.0; // 20 mm K2 min gap
+      const rowGap = 2.0; // 20 mm K2 min gap between rows
+      const clampGap = Math.max(0, Math.min(5, s.clampGapCm));
+      const endMargin = Math.max(0, Math.min(10, s.endMarginCm));
       const railLen = Math.max(150, s.railLenCm);
 
-      // Horizontal E-O Rails
+      // Horizontal E-O Rails: Exact 'RIEL SOLO' vs 'RIEL + CACHO QUE FALTA'
       const numHorizRails = activeRows * 2;
-      const horizRailLenCm = maxCols * pW + Math.max(0, maxCols - 1) * gap + END_OVERHANG_CM * 2;
-      const splicesPerHoriz = horizRailLenCm > railLen ? Math.ceil(horizRailLenCm / railLen) - 1 : 0;
+      const horizRailLenCm = maxCols * pW + Math.max(0, maxCols - 1) * clampGap + 2 * endMargin;
+      let splicesPerHoriz = 0, fullRailsPerEO = 0, cachoEO = 0, leftoverEO = 0;
+      let modeEO = 'RIEL SOLO (0 EXT.)';
+      if (horizRailLenCm <= railLen + 0.05) {
+        splicesPerHoriz = 0;
+        fullRailsPerEO = 0;
+        cachoEO = 0;
+        leftoverEO = Math.max(0, railLen - horizRailLenCm);
+        modeEO = 'RIEL SOLO (0 EXT.)';
+      } else {
+        fullRailsPerEO = Math.floor(horizRailLenCm / railLen);
+        const remEO = horizRailLenCm - fullRailsPerEO * railLen;
+        if (remEO <= 0.15) {
+          splicesPerHoriz = Math.max(0, fullRailsPerEO - 1);
+          cachoEO = 0;
+        } else {
+          splicesPerHoriz = fullRailsPerEO;
+          cachoEO = remEO;
+        }
+        modeEO = 'RIEL + CACHO QUE FALTA';
+      }
       const totalHorizSplices = splicesPerHoriz * numHorizRails;
 
       // N-S Frames & Lateral Span
@@ -2190,11 +2302,24 @@
       const lateralSpanCm = (horizRailLenCm - 2 * latOverhang) / Math.max(1, numFrames - 1);
       const overhangExceeds = latOverhang > lateralSpanCm / 3;
 
-      // Sloped N-S Rail (A)
-      const totalSlopePanelCm = activeRows * pH + Math.max(0, activeRows - 1) * gap;
+      // Sloped N-S Rail (A): Exact 'RIEL SOLO' vs 'RIEL + CACHO'
+      const totalSlopePanelCm = activeRows * pH + Math.max(0, activeRows - 1) * rowGap;
       const frontRearTrim = pH * 0.36;
       const railALenCm = Math.max(100, totalSlopePanelCm - frontRearTrim);
-      const splicesPerBeam = railALenCm > railLen ? Math.ceil(railALenCm / railLen) - 1 : 0;
+      let splicesPerBeam = 0, fullRailsPerNS = 0, cachoNS = 0;
+      if (railALenCm <= railLen + 0.05) {
+        splicesPerBeam = 0;
+      } else {
+        fullRailsPerNS = Math.floor(railALenCm / railLen);
+        const remNS = railALenCm - fullRailsPerNS * railLen;
+        if (remNS <= 0.15) {
+          splicesPerBeam = Math.max(0, fullRailsPerNS - 1);
+          cachoNS = 0;
+        } else {
+          splicesPerBeam = fullRailsPerNS;
+          cachoNS = remNS;
+        }
+      }
       const totalBeamSplices = splicesPerBeam * numFrames;
       const totalSplices = totalHorizSplices + totalBeamSplices;
 
@@ -2243,30 +2368,36 @@
       const taquetes = lFoot;
       const climberSet = numHorizRails * numFrames;
       const crossClamps = (N + activeRows) * 2;
-      const endClamps = activeRows * 4;
+      const endClamps = numHorizRails * 2;
       const midClamps = Math.max(0, crossClamps - endClamps);
-      const tiltConnectors = numFrames * rearLegsPerFrame + (hasBraces ? 2 : 0);
-      const groundLugs = activeRows;
+      const tiltConnectors = numFrames * legs.length + braceCount;
+      const groundLugs = Math.max(2, activeRows);
       const endCaps = numHorizRails * 2;
 
-      // 1D Optimizer Pieces
+      // 1D Optimizer Pieces (exact full rails + cachos so scrap is reused accurately)
       const pieces = [];
       for (let i = 0; i < numHorizRails; i++) {
-        let remLen = horizRailLenCm;
-        let part = 1;
-        while (remLen > 0.1) {
-          const seg = Math.min(remLen, railLen);
-          pieces.push({ len: seg, type: 'horiz', lbl: `E-O#${part}` });
-          remLen -= seg;
-          part++;
+        if (splicesPerHoriz === 0) {
+          pieces.push({ len: horizRailLenCm, type: 'horiz', lbl: 'E-O' });
+        } else {
+          for (let f = 0; f < fullRailsPerEO; f++) {
+            pieces.push({ len: railLen, type: 'horiz', lbl: 'E-O Full' });
+          }
+          if (cachoEO > 0.15) {
+            pieces.push({ len: cachoEO, type: 'horiz', lbl: 'Cacho E-O' });
+          }
         }
       }
       for (let f = 0; f < numFrames; f++) {
-        let remLen = railALenCm;
-        while (remLen > 0.1) {
-          const seg = Math.min(remLen, railLen);
-          pieces.push({ len: seg, type: 'beam', lbl: 'Riel A' });
-          remLen -= seg;
+        if (splicesPerBeam === 0) {
+          pieces.push({ len: railALenCm, type: 'beam', lbl: 'Riel A' });
+        } else {
+          for (let k = 0; k < fullRailsPerNS; k++) {
+            pieces.push({ len: railLen, type: 'beam', lbl: 'A Full' });
+          }
+          if (cachoNS > 0.15) {
+            pieces.push({ len: cachoNS, type: 'beam', lbl: 'Cacho A' });
+          }
         }
       }
       let ptrTotalCm = 0;
@@ -2338,10 +2469,10 @@
       const presetInfo = PANEL_PRESETS[s.panelModel] || { j: pH * 0.22, k: pH * 0.26 };
 
       return {
-        N, activeRows, rowCounts, maxCols, tilt, pW, pH, railLen,
-        numHorizRails, horizRailLenCm, splicesPerHoriz, totalHorizSplices,
+        N, activeRows, rowCounts, maxCols, tilt, pW, pH, railLen, clampGap, endMargin,
+        numHorizRails, horizRailLenCm, splicesPerHoriz, fullRailsPerEO, cachoEO, leftoverEO, modeEO, totalHorizSplices,
         latOverhang, numFrames, lateralSpanCm, overhangExceeds,
-        railALenCm, splicesPerBeam, totalBeamSplices, totalSplices,
+        railALenCm, splicesPerBeam, fullRailsPerNS, cachoNS, totalBeamSplices, totalSplices,
         supportsPerFrame, rearLegsPerFrame, legs, maxRearLegCm, projectedDepthCm,
         hasBraces, braceCount, braceLenCm,
         lFoot, taquetes, climberSet, crossClamps, endClamps, midClamps, tiltConnectors, groundLugs, endCaps, crMicroKits,
@@ -2397,43 +2528,79 @@
                   <button type="button" data-action="confirm-del-preset" data-id="${escHtml(p.id)}" class="tac-btn danger-solid" style="min-height:34px;padding:4px 12px;font-size:11px;">SÍ</button>
                   <button type="button" data-action="cancel-del-preset" class="tac-btn" style="min-height:34px;padding:4px 12px;font-size:11px;">NO</button>
                 </div>
-              </div>
-            `
+              </div>`
             : `
               <div class="preset-actions">
                 <button type="button" data-action="load-custom-preset" data-id="${escHtml(p.id)}" class="tac-btn active">CARGAR</button>
-                <button type="button" data-action="update-custom-preset" data-id="${escHtml(p.id)}" class="tac-btn active-amber">ACTUALIZAR</button>
+                <button type="button" data-action="update-custom-preset" data-id="${escHtml(p.id)}" class="tac-btn">ACTUALIZAR</button>
                 <button type="button" data-action="ask-del-preset" data-id="${escHtml(p.id)}" class="tac-btn danger">BORRAR</button>
-              </div>
-            `;
+              </div>`;
+
           return `
             <div class="preset-card">
               <div class="preset-card-hdr">
-                <div class="preset-name">${escHtml(p.name)}</div>
-                <div class="preset-date">${escHtml(p.savedAt)}</div>
+                <span class="preset-name">${escHtml(p.name)}</span>
+                <span class="preset-date">${escHtml(p.savedAt || '')}</span>
               </div>
               <div class="preset-specs">${escHtml(summarizeConfig(p.data))}</div>
               ${p.note ? `<div class="preset-note">${escHtml(p.note)}</div>` : ''}
               ${actionsHtml}
-            </div>
-          `;
+            </div>`;
         }).join(''));
       }
 
-      // 2-tap factory reset UI
       if (ui.factoryResetConfirm) {
         setHTML('factoryResetArea', `
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;background:rgba(224,79,79,0.16);border:1.5px solid var(--red);border-radius:6px;padding:8px 10px;">
-            <span class="mono c-red" style="font-size:11px;font-weight:700;">¿REINICIAR A 8P FÁBRICA?</span>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;background:rgba(224,79,79,0.14);border:1px solid var(--red);border-radius:6px;padding:8px 10px;">
+            <span class="mono c-red" style="font-size:11px;font-weight:700;">¿RESTABLECER A 8P DE FÁBRICA?</span>
             <div style="display:flex;gap:6px;">
-              <button type="button" data-action="confirm-factory-reset" class="tac-btn danger-solid" style="min-height:36px;padding:4px 12px;font-size:11px;">SÍ, RESET</button>
+              <button type="button" data-action="confirm-factory-reset" class="tac-btn danger-solid" style="min-height:36px;padding:4px 12px;font-size:11px;">SÍ</button>
               <button type="button" data-action="cancel-factory-reset" class="tac-btn" style="min-height:36px;padding:4px 12px;font-size:11px;">NO</button>
             </div>
-          </div>
-        `);
+          </div>`);
       } else {
         setHTML('factoryResetArea', `<button type="button" data-action="ask-factory-reset" class="tac-btn danger w-full">↺ RESTABLECER FÁBRICA (BORRAR AUTO-GUARDADO)</button>`);
       }
+    }
+
+    function buildRailFitHTML(c) {
+      if (c.splicesPerHoriz === 0) {
+        const usedPct = Math.min(100, Math.max(15, (c.horizRailLenCm / c.railLen) * 100));
+        const leftPct = Math.max(0, 100 - usedPct);
+        return `
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:11px;" class="mono">
+            <strong class="c-green">✓ RIEL SOLO — CABE EN 1 RIEL</strong>
+            <span class="c-cyan">${fmtLen(c.horizRailLenCm, 1)} / ${fmtLen(c.railLen, 0)}</span>
+          </div>
+          <div class="rail-fit-track">
+            <div class="rf-seg rf-solo" style="width:${usedPct.toFixed(1)}%;">RIEL SOLO (${fmtLen(c.horizRailLenCm, 1)})</div>
+            ${leftPct > 3 ? `<div class="rf-seg rf-leftover" style="width:${leftPct.toFixed(1)}%;">+${fmtShort(c.leftoverEO)}</div>` : ''}
+          </div>
+          <div class="mono" style="font-size:10px;color:var(--muted);">
+            Sobran <strong class="c-green">${fmtLen(c.leftoverEO, 1)}</strong> por línea · <strong class="c-green">0 Extensiones E-O</strong> (${c.maxCols} paneles + clamps + márgenes).
+          </div>
+        `;
+      }
+      const totalSpan = c.horizRailLenCm;
+      const fullPct = Math.max(30, ((c.fullRailsPerEO * c.railLen) / totalSpan) * 100);
+      const cachoPct = c.cachoEO > 0.15 ? Math.max(14, 100 - fullPct) : 0;
+      const fullLabel = c.fullRailsPerEO > 1
+        ? `${c.fullRailsPerEO}× RIEL (${fmtShort(c.railLen)})`
+        : `RIEL COMPLETO (${fmtShort(c.railLen)})`;
+      return `
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:11px;" class="mono">
+          <strong class="c-amber">⚡ RIEL + CACHO QUE FALTA</strong>
+          <span class="c-amber">${fmtLen(c.horizRailLenCm, 1)} &gt; ${fmtLen(c.railLen, 0)}</span>
+        </div>
+        <div class="rail-fit-track">
+          <div class="rf-seg rf-full" style="width:${(cachoPct > 0 ? 100 - cachoPct : 100).toFixed(1)}%;">${fullLabel}</div>
+          <div class="rf-seg rf-ext">EXT</div>
+          ${cachoPct > 0 ? `<div class="rf-seg rf-cacho" style="width:${cachoPct.toFixed(1)}%;">+${fmtLen(c.cachoEO, 1)}</div>` : ''}
+        </div>
+        <div class="mono" style="font-size:10px;color:var(--amber);">
+          ${c.splicesPerHoriz} Extensión × ${c.numHorizRails} líneas = <strong>${c.totalHorizSplices} Extensiones E-O</strong>${c.cachoEO > 0.15 ? ` · Cacho faltante: <strong>${fmtLen(c.cachoEO, 1)}</strong>` : ''}
+        </div>
+      `;
     }
 
     function renderTab1(c) {
@@ -2492,13 +2659,30 @@
       const ea = byId('elevAlert');
       if (ea) ea.classList.toggle('hidden', state.baseHeightCm <= 40);
 
+      // Quick Rail Length Selector & Visual Fit Bar
+      setText('lblRailFitMode', c.modeEO);
+      document.querySelectorAll('.rail-quick-btn').forEach((b) => {
+        const cm = parseFloat(b.dataset.cm);
+        b.classList.toggle('active', Math.abs(state.railLenCm - cm) < 0.6);
+        b.textContent = fmtRailComm(cm);
+      });
+      setValIdle('inputRailLenQuick', toDisp(state.railLenCm, state.unit === 'in' ? 1 : 0));
+      const vizM = byId('railFitVizMision');
+      if (vizM) {
+        vizM.classList.toggle('ok', c.splicesPerHoriz === 0);
+        vizM.classList.toggle('ext', c.splicesPerHoriz > 0);
+        vizM.innerHTML = buildRailFitHTML(c);
+      }
+
       // Accordion inputs
       setValIdle('selectPanelModel', state.panelModel);
       setValIdle('inputPanelH', toDisp(state.panelH, 1));
       setValIdle('inputPanelW', toDisp(state.panelW, 1));
+      setValIdle('inputClampGap', toDisp(state.clampGapCm, 1));
+      setValIdle('inputEndMargin', toDisp(state.endMarginCm, 1));
       const rp = byId('selectRailPreset');
       if (rp && document.activeElement !== rp) {
-        const known = ['470', '460', '427', '480', '422'];
+        const known = ['480', '470', '460', '427', '422'];
         const strLen = String(Math.round(state.railLenCm));
         rp.value = known.includes(strLen) ? strLen : 'custom';
       }
@@ -2511,7 +2695,7 @@
       setText('kpiTotalRails', c.binPlan.totalBars);
       setText('kpiRailSub', `Aprovechamiento: ${(100 - c.binPlan.wastePct).toFixed(0)}% · Merma: ${c.binPlan.wastePct.toFixed(0)}%`);
       setText('kpiSplices', c.totalSplices);
-      setText('kpiSplicesSub', `${c.totalHorizSplices} E-O + ${c.totalBeamSplices} N-S`);
+      setText('kpiSplicesSub', c.totalSplices === 0 ? 'RIEL SOLO (0 empalmes)' : `${c.totalHorizSplices} E-O + ${c.totalBeamSplices} N-S`);
       setText('kpiCrossClamps', c.crossClamps);
       setText('kpiCrossSub', `${c.endClamps} End + ${c.midClamps} Mid`);
       setText('kpiClimbers', c.climberSet);
@@ -2520,6 +2704,7 @@
       setText('kpiLFootSub', `${c.numFrames} marcos × ${c.supportsPerFrame} apoyos`);
       setText('kpiTilts', c.tiltConnectors);
       setText('kpiGLug', c.groundLugs);
+      setText('kpiTiltSub', 'PN 4000505 / 4000006-H');
     }
 
     function renderTab2(c) {
@@ -2532,45 +2717,84 @@
       });
 
       setText('lblTargetSpan', fmtShort(state.targetSpanCm));
-      setValIdle('sliderSpan', state.targetSpanCm);
       document.querySelectorAll('.span-btn').forEach((b) => {
         const cm = parseFloat(b.dataset.cm);
-        b.classList.toggle('active', Math.abs(state.targetSpanCm - cm) < 1 && state.framesManual === null);
-        b.textContent = fmtShort(cm);
+        b.classList.toggle('active', Math.abs(state.targetSpanCm - cm) < 0.6);
+        b.textContent = state.unit === 'in' ? fmtShort(cm) : String(cm);
       });
+      setValIdle('sliderSpan', state.targetSpanCm);
 
-      const autoBtn = byId('btnFramesAuto');
-      if (autoBtn) autoBtn.classList.toggle('active', state.framesManual === null);
+      const bAuto = byId('btnFramesAuto');
+      if (bAuto) bAuto.classList.toggle('active', state.framesManual === null);
       setText('lblFramesCount', c.numFrames);
       setText('lblActualSpan', fmtLen(c.lateralSpanCm, 1));
       setText('lblOverhang', `Voladizo: ${fmtLen(c.latOverhang, 1)}`);
       setText('lblBedDims', `${fmtShort(c.horizRailLenCm)} × ${fmtShort(c.projectedDepthCm)}`);
-      setText('lblDepthSpan', `Riel A: ${fmtLen(c.railALenCm, 1)}`);
+      setText('lblDepthSpan', `Riel A: ${fmtShort(c.railALenCm)}`);
       setText('lblJKZone', `${fmtShort(c.jkMin)}–${fmtShort(c.jkMax)}`);
 
       const oa = byId('overhangAlert');
       if (oa) {
         oa.classList.toggle('hidden', !c.overhangExceeds);
-        if (c.overhangExceeds) {
-          oa.innerHTML = `⚠ Voladizo (${fmtLen(c.latOverhang, 1)}) excede <strong>1/3 del claro</strong> (${fmtLen(c.lateralSpanCm / 3, 1)}). Agrega 1 marco N-S.`;
+        oa.innerHTML = `⚠ <strong>Voladizo excede 1/3 del claro:</strong> Voladizo actual (${fmtLen(c.latOverhang, 1)}) &gt; ${(c.lateralSpanCm / 3).toFixed(1)} cm. Aumenta la cantidad de marcos N-S.`;
+      }
+
+      // Cut List (explicitly separates Full Rails and 'Cacho que falta')
+      const vizC = byId('railFitVizCortes');
+      if (vizC) {
+        vizC.classList.toggle('ok', c.splicesPerHoriz === 0);
+        vizC.classList.toggle('ext', c.splicesPerHoriz > 0);
+        vizC.innerHTML = buildRailFitHTML(c);
+      }
+
+      const cutRows = [];
+      if (c.splicesPerHoriz === 0) {
+        cutRows.push({
+          title: `Rieles Horizontales E-O (Riel Solo · 0 Ext.)`,
+          detail: `Sobran ${fmtLen(c.leftoverEO, 1)} por riel · Sin empalme`,
+          val: `${c.numHorizRails} × ${fmtLen(c.horizRailLenCm, 1)}`,
+          cls: 'c-green',
+        });
+      } else {
+        cutRows.push({
+          title: `Rieles Horizontales E-O (Tramos Completos)`,
+          detail: `${c.splicesPerHoriz} Ext. PN 4000385 por línea (${c.totalHorizSplices} total)`,
+          val: `${c.numHorizRails * c.fullRailsPerEO} × ${fmtLen(c.railLen, 1)}`,
+          cls: 'c-cyan',
+        });
+        if (c.cachoEO > 0.15) {
+          cutRows.push({
+            title: `Cacho que falta (Extensión E-O)`,
+            detail: `Se cortan de sobrantes en el optimizador`,
+            val: `${c.numHorizRails} × ${fmtLen(c.cachoEO, 1)}`,
+            cls: 'c-amber',
+          });
         }
       }
 
-      // Cut List
-      const cutRows = [
-        {
-          title: `Rieles Horizontales E-O (${c.numHorizRails} líneas)`,
-          detail: c.splicesPerHoriz > 0 ? `${c.splicesPerHoriz} empalme(s)/línea · PN 4000385` : 'Tramo continuo sin empalme',
-          val: `${c.numHorizRails} × ${fmtLen(c.horizRailLenCm, 1)}`,
-          cls: 'c-cyan',
-        },
-        {
+      if (c.splicesPerBeam === 0) {
+        cutRows.push({
           title: `Largueros Inclinados N-S (Riel A)`,
           detail: `${c.numFrames} marcos @ ${c.tilt}°`,
           val: `${c.numFrames} × ${fmtLen(c.railALenCm, 1)}`,
           cls: 'c-amber',
+        });
+      } else {
+        cutRows.push({
+          title: `Largueros N-S Riel A (Tramos Completos)`,
+          detail: `${c.splicesPerBeam} Ext. por marco (${c.totalBeamSplices} total)`,
+          val: `${c.numFrames * c.fullRailsPerNS} × ${fmtLen(c.railLen, 1)}`,
+          cls: 'c-amber',
+        });
+        if (c.cachoNS > 0.15) {
+          cutRows.push({
+            title: `Cacho que falta (Extensión N-S)`,
+            detail: `Se cortan de sobrantes`,
+            val: `${c.numFrames} × ${fmtLen(c.cachoNS, 1)}`,
+            cls: 'c-amber',
+          });
         }
-      ];
+      }
       for (const leg of c.legs) {
         cutRows.push({
           title: `Patas ${leg.label}`,
@@ -2588,7 +2812,7 @@
         });
       }
 
-      setText('lblTotalPieces', `${c.numHorizRails + c.numFrames + c.legs.length * c.numFrames + c.braceCount} PIEZAS`);
+      setText('lblTotalPieces', `${c.numHorizRails * (c.splicesPerHoriz === 0 ? 1 : c.fullRailsPerEO + (c.cachoEO > 0.15 ? 1 : 0)) + c.numFrames + c.legs.length * c.numFrames + c.braceCount} PIEZAS`);
       setHTML('cutListContainer', cutRows.map((r) => `
         <div class="cut-row">
           <div><div class="c-white" style="font-weight:700;">${r.title}</div><div style="font-size:10px;color:var(--muted);">${r.detail}</div></div>
@@ -2982,7 +3206,7 @@
       const bedNames = { 1: 'Sencilla', 2: 'Doble', 3: 'Triple', 4: 'Cuádruple' };
       const geomName = state.legGeom === 'vertical' ? 'Patas Verticales (90° techo)' : 'Patas Inclinadas (90° riel K2)';
       const lines = [
-        `📡 *REQUISICIÓN SOLAR — METAL PANEL SOLID v5.3*`,
+        `📡 *REQUISICIÓN SOLAR — METAL PANEL SOLID v5.4*`,
         ...(state.projectName.trim() ? [`👤 *Obra:* ${state.projectName.trim()}`] : []),
         `📐 *Sistema:* ${c.N} paneles (${state.panelWatts}W = ${c.totalKwp.toFixed(2)} kWp)`,
         `🏗️ *Estructura K2:* Cama ${bedNames[state.rows]} | ${c.tilt}° | ${geomName} | Base ${fmtShort(state.baseHeightCm)}`,
@@ -3073,7 +3297,7 @@
         state.isCustomTilt = false;
         state.legGeom = 'vertical';
         state.baseHeightCm = 20;
-        state.railLenCm = 470;
+        state.railLenCm = 480;
         state.framesManual = 7;
         state.supportMode = 'practical';
         state.centralKw = 10;
@@ -3081,7 +3305,7 @@
         showToast('[ PRESET 16P (2×8 · 7 MARCOS K2) CARGADO ]');
       } else {
         state.activePreset = '8p';
-        showToast('[ PRESET 8P (2×4 · EJEMPLO CLÁSICO) CARGADO ]');
+        showToast('[ PRESET 8P (2×4 · RIEL SOLO 4.80m) CARGADO ]');
       }
       if (closeModal) closePresetsModal();
       renderAll(true);
@@ -3357,6 +3581,10 @@
             state.baseHeightCm = parseFloat(btn.dataset.cm);
             renderAll(true);
             break;
+          case 'set-rail-quick':
+            state.railLenCm = parseFloat(btn.dataset.cm);
+            renderAll(true);
+            break;
           case 'elev-step': {
             const stepCm = state.unit === 'in' ? 10.16 : 10;
             state.baseHeightCm = Math.max(0, Math.min(300, state.baseHeightCm + parseInt(btn.dataset.dir, 10) * stepCm));
@@ -3500,6 +3728,16 @@
           case 'print-pdf':
             window.print();
             break;
+          case 'install-pwa':
+            if (deferredInstallPrompt) {
+              deferredInstallPrompt.prompt();
+              deferredInstallPrompt.userChoice.finally(() => {
+                deferredInstallPrompt = null;
+                const b = byId('btnInstallPwa');
+                if (b) b.classList.add('hidden');
+              });
+            }
+            break;
         }
       } catch (err) {
         console.error('Click error:', err);
@@ -3560,6 +3798,30 @@
             const v = parseFloat(t.value);
             if (!isNaN(v) && v > 50) {
               state.railLenCm = fromDisp(v);
+              renderAll(true);
+            }
+            break;
+          }
+          case 'inputRailLenQuick': {
+            const v = parseFloat(t.value);
+            if (!isNaN(v) && v > 50) {
+              state.railLenCm = Math.max(150, Math.min(750, fromDisp(v)));
+              renderAll(true);
+            }
+            break;
+          }
+          case 'inputClampGap': {
+            const v = parseFloat(t.value);
+            if (!isNaN(v) && v >= 0 && v <= 5) {
+              state.clampGapCm = fromDisp(v);
+              renderAll(true);
+            }
+            break;
+          }
+          case 'inputEndMargin': {
+            const v = parseFloat(t.value);
+            if (!isNaN(v) && v >= 0 && v <= 10) {
+              state.endMarginCm = fromDisp(v);
               renderAll(true);
             }
             break;
@@ -3705,6 +3967,13 @@
       if (restored) {
         showToast('[ ÚLTIMA SESIÓN RESTAURADA ]');
       }
+
+      // 5. Register PWA Service Worker safely ONLY on HTTPS
+      try {
+        if (window.location && window.location.protocol === 'https:' && 'serviceWorker' in navigator) {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        }
+      } catch (e) {}
     }
 
     if (document.readyState === 'loading') {
