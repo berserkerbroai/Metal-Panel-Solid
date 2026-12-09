@@ -1,0 +1,4113 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0d120e" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Metal Panel Solid" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="./icon.png" />
+  <link rel="apple-touch-icon" href="./icon.png" />
+  <title>METAL PANEL SOLID // HUD v5.6 // Edición Limpia</title>
+  <style>
+    :root {
+      --bg: #0b100c;
+      --bg-alt: #111913;
+      --card: #111913;
+      --header: #172119;
+      --border: #2e3f32;
+      --border-hi: #415746;
+      --text: #dce8dc;
+      --muted: #8fa390;
+      --cyan: #44dbc8;
+      --amber: #e6b84c;
+      --red: #e05252;
+      --green: #4ade80;
+      --font-mono: ui-monospace, 'SF Mono', 'Menlo', 'Consolas', 'Liberation Mono', 'Courier New', monospace;
+      --font-ui: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--font-ui);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    body {
+      background-image:
+        linear-gradient(to right, rgba(46, 63, 50, 0.25) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(46, 63, 50, 0.25) 1px, transparent 1px);
+      background-size: 24px 24px;
+      padding-bottom: 58px;
+    }
+
+    /* Decorative scanlines — strictly non-interactive */
+    .crt-overlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 5;
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(0, 0, 0, 0.08) 0px,
+        rgba(0, 0, 0, 0.08) 1px,
+        transparent 1px,
+        transparent 3px
+      );
+    }
+
+    /* Mobile Touch Hardening */
+    button, input, select, textarea {
+      font-family: var(--font-mono);
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+    button {
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+      border: 1px solid var(--border);
+      background: var(--bg-alt);
+      color: var(--muted);
+      border-radius: 6px;
+      min-height: 42px;
+      transition: transform 0.08s ease, border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+    }
+    button:active { transform: scale(0.96); }
+    button * { pointer-events: none; }
+
+    input[type="number"], input[type="text"], select, textarea {
+      background: var(--bg);
+      color: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 9px 10px;
+      font-size: 14px;
+      outline: none;
+      min-width: 0;
+      min-height: 42px;
+    }
+    input[type="number"]:focus, input[type="text"]:focus, select:focus, textarea:focus {
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 2px rgba(68, 219, 200, 0.22);
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--cyan);
+      cursor: pointer;
+      height: 28px;
+    }
+
+    .mono { font-family: var(--font-mono); }
+    .hidden { display: none !important; }
+    .w-full { width: 100%; }
+
+    /* Header & Sticky Navigation */
+    .hud-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(11, 16, 12, 0.97);
+      border-bottom: 1px solid var(--border);
+    }
+    .hud-top {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 10px 12px 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .brand-logo {
+      width: 44px;
+      height: 44px;
+      flex-shrink: 0;
+      border-radius: 9px;
+      background: #0e1610;
+      border: 1.5px solid var(--border-hi);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .brand-title {
+      margin: 0;
+      font-family: var(--font-mono);
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      color: var(--text);
+      line-height: 1.1;
+    }
+    .brand-title span {
+      color: var(--cyan);
+      text-shadow: 0 0 10px rgba(68, 219, 200, 0.4);
+    }
+    .brand-sub {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--muted);
+      margin-top: 3px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .sys-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 9px;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: var(--bg-alt);
+      color: var(--amber);
+    }
+    .sys-pill.ok {
+      border-color: rgba(74, 222, 128, 0.6);
+      color: var(--green);
+      background: rgba(74, 222, 128, 0.12);
+    }
+    .save-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 9px;
+      font-weight: 700;
+      border: 1px solid rgba(68, 219, 200, 0.55);
+      background: rgba(68, 219, 200, 0.14);
+      color: var(--cyan);
+      opacity: 0;
+      transition: opacity 0.25s ease;
+      pointer-events: none;
+    }
+    .save-pill.show { opacity: 1; }
+    .sys-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+      pointer-events: none;
+    }
+
+    /* Tactical Toolbar */
+    .quick-bar {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 0 12px 8px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .live-pill {
+      padding: 5px 8px;
+      border-radius: 6px;
+      background: var(--card);
+      border: 1px solid rgba(68, 219, 200, 0.5);
+      color: var(--cyan);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+    }
+    .quick-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .unit-group {
+      display: inline-flex;
+      background: var(--bg-alt);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .unit-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 4px 10px;
+      min-height: 32px;
+      font-size: 11px;
+      font-weight: 700;
+      border-radius: 4px;
+    }
+    .unit-btn.active {
+      background: var(--cyan);
+      color: var(--bg);
+    }
+    .preset-mini {
+      padding: 5px 9px;
+      min-height: 36px;
+      background: var(--header);
+      border-color: var(--border);
+      color: var(--amber);
+      font-size: 10px;
+      font-weight: 700;
+    }
+    .preset-mini.active-preset {
+      border-color: var(--amber);
+      background: rgba(230, 184, 76, 0.22);
+      color: #ffffff;
+    }
+    .btn-presets-main {
+      padding: 5px 10px;
+      min-height: 36px;
+      background: rgba(230, 184, 76, 0.18);
+      border: 1.5px solid var(--amber);
+      color: var(--amber);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+    }
+    .btn-update-app {
+      padding: 5px 10px;
+      min-height: 36px;
+      background: rgba(68, 219, 200, 0.14);
+      border: 1px solid rgba(68, 219, 200, 0.65);
+      color: var(--cyan);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+    }
+
+    /* Swipeable Mission Navigation Bar */
+    .mission-nav-wrap {
+      background: var(--bg-alt);
+      border-top: 1px solid var(--border);
+    }
+    .mission-nav {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior-x: contain;
+      gap: 8px;
+      padding: 8px 12px;
+      scrollbar-width: none;
+    }
+    .mission-nav::-webkit-scrollbar { display: none; }
+    .hud-tab {
+      flex: 0 0 auto;
+      min-height: 44px;
+      min-width: 116px;
+      padding: 10px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-align: center;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+    .hud-tab.active {
+      border: 2px solid var(--cyan);
+      color: #ffffff;
+      background-color: rgba(68, 219, 200, 0.18);
+      box-shadow: 0 0 12px rgba(68, 219, 200, 0.32), inset 0 0 8px rgba(68, 219, 200, 0.14);
+    }
+
+    /* Layout & Panels */
+    .main-wrap {
+      position: relative;
+      z-index: 10;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 14px 12px;
+    }
+    .stack { display: flex; flex-direction: column; gap: 14px; }
+
+    .mgs-panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .mgs-panel-hdr {
+      background: var(--header);
+      padding: 9px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .mgs-panel-title {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text);
+    }
+    .leds { display: flex; gap: 4px; align-items: center; flex-shrink: 0; pointer-events: none; }
+    .led { width: 8px; height: 8px; display: inline-block; pointer-events: none; }
+    .led-c { background: var(--cyan); }
+    .led-a { background: var(--amber); }
+    .led-r { background: var(--red); }
+    .led-m { background: rgba(143, 163, 144, 0.35); }
+
+    .mgs-body { padding: 14px; display: flex; flex-direction: column; gap: 15px; }
+
+    .sec-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .sec-label {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text);
+    }
+    .sec-badge {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--cyan);
+      background: var(--bg);
+      border: 1px solid rgba(68, 219, 200, 0.45);
+      padding: 3px 8px;
+      border-radius: 5px;
+    }
+
+    /* Stepper */
+    .stepper { display: flex; align-items: center; gap: 8px; }
+    .stepper-btn {
+      width: 50px;
+      height: 46px;
+      flex-shrink: 0;
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--cyan);
+      background: var(--bg-alt);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .stepper-btn.amber { color: var(--amber); }
+    .stepper-input {
+      flex: 1;
+      height: 46px;
+      text-align: center;
+      font-size: 22px;
+      font-weight: 700;
+    }
+    .stepper-box {
+      flex: 1;
+      height: 46px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      padding: 0 10px;
+    }
+    .stepper-box input {
+      border: none;
+      background: transparent;
+      flex: 1;
+      text-align: center;
+      font-size: 18px;
+      font-weight: 700;
+      padding: 0;
+      min-height: 36px;
+      box-shadow: none !important;
+    }
+    .stepper-unit { font-family: var(--font-mono); font-size: 12px; color: var(--muted); margin-left: 4px; }
+
+    /* Grids */
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+    .grid-6 { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+    @media (min-width: 640px) {
+      .sm-grid-3 { grid-template-columns: repeat(3, 1fr); }
+      .sm-grid-4 { grid-template-columns: repeat(4, 1fr); }
+      .sm-grid-8 { grid-template-columns: repeat(8, 1fr); }
+    }
+
+    /* Tactical Buttons & Cards */
+    .tac-btn {
+      min-height: 42px;
+      padding: 8px 6px;
+      font-size: 12px;
+      font-weight: 700;
+      text-align: center;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .tac-btn.active {
+      border: 2px solid var(--cyan);
+      background: rgba(68, 219, 200, 0.2);
+      color: #ffffff;
+      box-shadow: 0 0 12px rgba(68, 219, 200, 0.28);
+    }
+    .tac-btn.active-amber {
+      border: 2px solid var(--amber);
+      background: rgba(230, 184, 76, 0.2);
+      color: #ffffff;
+      box-shadow: 0 0 12px rgba(230, 184, 76, 0.26);
+    }
+    .tac-btn.danger {
+      border-color: rgba(224, 82, 82, 0.7);
+      color: var(--red);
+      background: rgba(224, 82, 82, 0.12);
+    }
+    .tac-btn.danger-solid {
+      border: 2px solid var(--red);
+      color: #ffffff;
+      background: var(--red);
+    }
+
+    .tac-card {
+      padding: 11px 12px;
+      text-align: left;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 6px;
+      min-height: 64px;
+    }
+    .tac-card.active {
+      border: 2px solid var(--cyan);
+      background: rgba(68, 219, 200, 0.17);
+      color: #ffffff;
+      box-shadow: 0 0 14px rgba(68, 219, 200, 0.28);
+    }
+    .tac-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-weight: 700;
+      font-size: 13px;
+    }
+    .tac-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--border);
+      flex-shrink: 0;
+    }
+    .tac-card.active .tac-dot { background: var(--cyan); box-shadow: 0 0 8px var(--cyan); }
+    .tac-sub { font-size: 11px; opacity: 0.88; margin-top: 3px; line-height: 1.3; }
+    .tac-tag { font-size: 10px; color: var(--cyan); margin-top: 5px; font-weight: 700; }
+
+    .preset-tag {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: var(--header);
+      border: 1px solid var(--border);
+      color: var(--amber);
+      font-family: var(--font-mono);
+      font-size: 9px;
+      font-weight: 700;
+    }
+
+    /* KPIs */
+    .kpi-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    @media (min-width: 560px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 820px) { .kpi-grid { grid-template-columns: repeat(3, 1fr); } }
+    .kpi-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 11px 12px;
+    }
+    .kpi-card.hi-cyan { border: 2px solid rgba(68, 219, 200, 0.72); }
+    .kpi-card.hi-amber { border-color: rgba(230, 184, 76, 0.72); }
+    .kpi-card.hi-red { border: 2px solid rgba(224, 82, 82, 0.85); background: rgba(224, 82, 82, 0.12); }
+    .kpi-card.hi-green { border: 2px solid rgba(74, 222, 128, 0.72); background: rgba(74, 222, 128, 0.1); }
+    .kpi-lbl { font-family: var(--font-mono); font-size: 10px; text-transform: uppercase; color: var(--muted); }
+    .kpi-val { font-family: var(--font-mono); font-size: 24px; font-weight: 700; margin-top: 4px; line-height: 1.1; }
+    .kpi-unit { font-size: 12px; color: var(--text); font-weight: 400; margin-left: 4px; }
+    .kpi-sub { font-family: var(--font-mono); font-size: 10px; color: var(--muted); margin-top: 5px; line-height: 1.4; }
+
+    .c-cyan { color: var(--cyan); }
+    .c-amber { color: var(--amber); }
+    .c-green { color: var(--green); }
+    .c-red { color: var(--red); }
+    .c-white { color: #ffffff; }
+
+    /* Alerts */
+    .alert-amber {
+      background: rgba(230, 184, 76, 0.12);
+      border: 1px solid var(--amber);
+      color: var(--amber);
+      border-radius: 6px;
+      padding: 10px 12px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      line-height: 1.45;
+    }
+    .alert-cyan {
+      background: rgba(68, 219, 200, 0.1);
+      border: 1px solid rgba(68, 219, 200, 0.5);
+      color: var(--cyan);
+      border-radius: 6px;
+      padding: 10px 12px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      line-height: 1.45;
+    }
+
+    /* CTA Buttons */
+    .cta-cyan {
+      width: 100%;
+      min-height: 46px;
+      padding: 12px 14px;
+      background: rgba(68, 219, 200, 0.18);
+      border: 2px solid var(--cyan);
+      color: var(--cyan);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+    }
+    .cta-amber {
+      width: 100%;
+      min-height: 46px;
+      padding: 12px 14px;
+      background: rgba(230, 184, 76, 0.2);
+      border: 2px solid var(--amber);
+      color: var(--amber);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+    }
+    .cta-red {
+      width: 100%;
+      min-height: 48px;
+      padding: 12px 14px;
+      background: rgba(224, 82, 82, 0.22);
+      border: 2px solid var(--red);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+    }
+    .cta-muted {
+      width: 100%;
+      min-height: 46px;
+      padding: 12px 14px;
+      background: var(--header);
+      border: 1px solid var(--border-hi);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+    }
+
+    /* Cut List & Optimizer Bars */
+    .cut-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 9px 12px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+    }
+    .bar-track {
+      width: 100%;
+      height: 28px;
+      display: flex;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      overflow: hidden;
+    }
+    .bar-seg {
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      border-right: 1px solid var(--bg);
+      overflow: hidden;
+      white-space: nowrap;
+      padding: 0 2px;
+    }
+    .seg-horiz { background: var(--cyan); color: var(--bg); }
+    .seg-beam { background: var(--amber); color: var(--bg); }
+    .seg-post { background: var(--green); color: var(--bg); }
+    .seg-brace { background: #a78bfa; color: var(--bg); }
+    .seg-waste {
+      background: repeating-linear-gradient(-45deg, #0b100c, #0b100c 4px, #172119 4px, #172119 8px);
+      color: var(--muted);
+    }
+
+    /* Visual Rail Fit Diagram */
+    .rail-fit-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .rail-fit-box.ok { border-color: rgba(74, 222, 128, 0.65); }
+    .rail-fit-box.ext { border-color: rgba(230, 184, 76, 0.78); }
+    .rail-fit-track {
+      width: 100%;
+      height: 26px;
+      display: flex;
+      align-items: stretch;
+      background: #070b08;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      overflow: hidden;
+    }
+    .rf-seg {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      padding: 0 4px;
+    }
+    .rf-solo { background: rgba(74, 222, 128, 0.85); color: #07120a; }
+    .rf-full { background: var(--cyan); color: #07120a; }
+    .rf-ext { background: var(--red); color: #ffffff; flex: 0 0 28px; font-size: 9px; padding: 0; border-left: 1px solid #0b100c; border-right: 1px solid #0b100c; }
+    .rf-cacho { background: var(--amber); color: #07120a; }
+    .rf-leftover {
+      background: repeating-linear-gradient(-45deg, #0b100c, #0b100c 4px, #172119 4px, #172119 8px);
+      color: var(--muted);
+    }
+
+    /* Interactive Finger-Drag Radar Dial */
+    .svg-box {
+      background: #070b08;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .radar-dial-wrap {
+      width: 100%;
+      max-width: 310px;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      cursor: grab;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    .radar-dial-wrap.dragging { cursor: grabbing; }
+    @keyframes radarSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .radar-sweep {
+      transform-origin: 180px 180px;
+      animation: radarSpin 6s linear infinite;
+    }
+
+    /* BOM Rows */
+    .bom-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 14px;
+      border-bottom: 1px solid rgba(46, 63, 50, 0.65);
+      font-family: var(--font-mono);
+      font-size: 12px;
+    }
+    .bom-row:last-child { border-bottom: none; }
+    .bom-ctrl { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .bom-mini-btn {
+      width: 36px;
+      height: 36px;
+      min-height: 36px;
+      font-size: 17px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg);
+      color: var(--text);
+    }
+    .bom-qty { min-width: 74px; text-align: right; font-weight: 700; }
+    .bom-edited-tag {
+      display: inline-block;
+      font-size: 9px;
+      color: var(--amber);
+      border: 1px solid rgba(230, 184, 76, 0.5);
+      border-radius: 3px;
+      padding: 0 4px;
+      margin-left: 4px;
+    }
+
+    /* Checklist */
+    .chk-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 9px 11px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      line-height: 1.4;
+      color: var(--text);
+      text-align: left;
+      width: 100%;
+    }
+    .chk-item.done {
+      border-color: rgba(74, 222, 128, 0.65);
+      background: rgba(74, 222, 128, 0.08);
+      color: var(--muted);
+      text-decoration: line-through;
+    }
+    .chk-box {
+      width: 18px;
+      height: 18px;
+      border-radius: 4px;
+      border: 1.5px solid var(--cyan);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--bg);
+    }
+    .chk-item.done .chk-box { background: var(--green); border-color: var(--green); }
+
+    /* Presets Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(4, 8, 5, 0.86);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 10px;
+    }
+    @media (min-width: 640px) {
+      .modal-backdrop { align-items: center; padding: 20px; }
+    }
+    .modal-sheet {
+      width: 100%;
+      max-width: 640px;
+      max-height: 88vh;
+      background: var(--card);
+      border: 2px solid var(--amber);
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 0 28px rgba(230, 184, 76, 0.25);
+    }
+    .modal-hdr {
+      background: var(--header);
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .modal-body {
+      padding: 14px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .preset-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 11px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .preset-card-hdr {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .preset-name {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      color: #ffffff;
+      word-break: break-word;
+    }
+    .preset-date {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .preset-specs {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--cyan);
+      background: rgba(68, 219, 200, 0.08);
+      border: 1px solid rgba(68, 219, 200, 0.28);
+      border-radius: 4px;
+      padding: 4px 7px;
+      line-height: 1.4;
+    }
+    .preset-note {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--muted);
+      font-style: italic;
+    }
+    .preset-actions {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr 1fr;
+      gap: 6px;
+    }
+    .preset-actions button {
+      min-height: 36px;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 6px 4px;
+    }
+
+    /* Toast */
+    .codec-toast {
+      position: fixed;
+      bottom: 18px;
+      right: 14px;
+      left: 14px;
+      max-width: 400px;
+      margin-left: auto;
+      z-index: 120;
+      background: var(--card);
+      border: 2px solid var(--cyan);
+      color: var(--cyan);
+      padding: 10px 14px;
+      border-radius: 6px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      box-shadow: 0 0 18px rgba(68, 219, 200, 0.35);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    @media print {
+      body { background: #ffffff !important; color: #111111 !important; padding: 0 !important; }
+      .no-print, .crt-overlay, .hud-header, .modal-backdrop { display: none !important; }
+      #tab-mision, #tab-radar, #tab-energia { display: none !important; }
+      #tab-pedido, #tab-cortes { display: block !important; page-break-inside: avoid; margin-bottom: 16px; }
+      .mgs-panel { background: #ffffff !important; border: 1px solid #888888 !important; }
+      .mgs-panel-hdr { background: #eeeeee !important; color: #111111 !important; border-bottom: 1px solid #888888 !important; }
+      .mgs-panel-title, .bom-row, .cut-row, .c-cyan, .c-amber, .c-green, .c-white { color: #111111 !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="crt-overlay" aria-hidden="true"></div>
+
+  <div id="codecToast" class="codec-toast hidden" role="status" aria-live="polite">
+    <span class="sys-dot"></span>
+    <span id="codecToastMsg">[ OK ]</span>
+  </div>
+
+  <!-- =================================================================== -->
+  <!-- TOP HUD HEADER + TOOLBAR + SWIPEABLE MISSION BAR                    -->
+  <!-- =================================================================== -->
+  <header class="hud-header no-print">
+    <div class="hud-top">
+      <div class="brand">
+        <div class="brand-logo" aria-label="Metal Panel Solid Logo">
+          <svg viewBox="0 0 64 64" width="38" height="38" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M32 3L57 11V33C57 47 45 56 32 61C19 56 7 47 7 33V11L32 3Z" fill="#0e1610" stroke="#415746" stroke-width="2.2"/>
+            <path d="M16 48H48M43 22V48M22 43L43 22" stroke="#8fa390" stroke-width="2" stroke-linecap="round"/>
+            <polygon points="15,41 29,17 47,22 33,46" fill="#132b36" stroke="#44dbc8" stroke-width="2" stroke-linejoin="round"/>
+            <line x1="22" y1="29" x2="40" y2="34" stroke="#44dbc8" stroke-width="1.1" stroke-opacity="0.75"/>
+            <line x1="23" y1="43" x2="37" y2="19" stroke="#44dbc8" stroke-width="1.1" stroke-opacity="0.75"/>
+            <rect x="44" y="8" width="11" height="15" rx="2" fill="#e05252"/>
+            <rect x="48.3" y="10.5" width="2.4" height="6.8" fill="#ffffff"/>
+            <rect x="48.3" y="18.8" width="2.4" height="2.2" fill="#ffffff"/>
+          </svg>
+        </div>
+        <div style="min-width:0;">
+          <h1 class="brand-title">METAL PANEL <span>SOLID</span></h1>
+          <div class="brand-sub">
+            <span>HUD v5.6 // EDICIÓN LIMPIA // FREQ 140.85</span>
+            <span id="sysStatusPill" class="sys-pill"><span class="sys-dot"></span>INIT...</span>
+            <span id="autoSavePill" class="save-pill"><span class="sys-dot"></span>GUARDADO</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="quick-bar">
+      <div id="hudLiveBadge" class="live-pill">14P | SENC | 15°</div>
+      <div class="quick-actions">
+        <div class="unit-group" role="group" aria-label="Unidades">
+          <button type="button" data-action="set-unit" data-unit="cm" class="unit-btn active">CM</button>
+          <button type="button" data-action="set-unit" data-unit="in" class="unit-btn">IN</button>
+        </div>
+        <button type="button" data-action="load-factory" data-preset="14p" id="btnPreset14p" class="preset-mini active-preset">14P (1×14)</button>
+        <button type="button" data-action="load-factory" data-preset="16p" id="btnPreset16p" class="preset-mini">16P (2×8)</button>
+        <button type="button" data-action="open-presets" id="btnOpenPresets" class="btn-presets-main">★ PRESETS (0)</button>
+        <button type="button" data-action="update-app" class="btn-update-app">↻ ACTUALIZAR</button>
+      </div>
+    </div>
+
+    <nav class="mission-nav-wrap">
+      <div class="mission-nav" id="missionNavBar">
+        <button type="button" data-action="set-tab" data-tab="mision" class="hud-tab active">01 MISIÓN</button>
+        <button type="button" data-action="set-tab" data-tab="cortes" class="hud-tab">02 CORTES</button>
+        <button type="button" data-action="set-tab" data-tab="radar" class="hud-tab">03 RADAR</button>
+        <button type="button" data-action="set-tab" data-tab="energia" class="hud-tab">04 ENERGÍA</button>
+        <button type="button" data-action="set-tab" data-tab="pedido" class="hud-tab">05 PEDIDO</button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- =================================================================== -->
+  <!-- GESTOR DE PRESETS // PLANTILLAS (MODAL)                             -->
+  <!-- =================================================================== -->
+  <div id="presetsModal" class="modal-backdrop hidden no-print">
+    <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="presetsModalTitle">
+      <div class="modal-hdr">
+        <span id="presetsModalTitle" class="mgs-panel-title c-amber">★ GESTOR DE PRESETS // PLANTILLAS</span>
+        <button type="button" data-action="close-presets" class="bom-mini-btn" style="color:var(--text);">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="kpi-card hi-cyan">
+          <div class="sec-head" style="margin-bottom:8px;">
+            <span class="sec-label c-cyan">1. Guardar Configuración Técnica</span>
+            <span id="lblPresetCurrentSnap" class="mono" style="font-size:10px;color:var(--muted);">8P · Doble · 15°</span>
+          </div>
+          <div class="stack" style="gap:8px;">
+            <input id="inputPresetName" type="text" maxlength="60" placeholder="Ej. Arreglo 16P Techo Plano" class="w-full" />
+            <input id="inputPresetNote" type="text" maxlength="90" placeholder="Nota técnica opcional (ej. riel 4.70 m, inclinación 15°, 2 cadenas)" class="w-full" />
+            <button type="button" data-action="save-preset" class="cta-cyan">+ GUARDAR PRESET</button>
+          </div>
+        </div>
+
+        <div>
+          <div class="sec-head" style="margin-bottom:6px;">
+            <span class="sec-label c-amber">2. Presets de Fábrica (1 Toque)</span>
+          </div>
+          <div class="grid-2">
+            <button type="button" data-action="load-factory-modal" data-preset="14p" class="tac-card">
+              <div class="tac-card-top"><span class="c-white">14P (1×14)</span><span class="preset-tag">BASE · 640W</span></div>
+              <div class="tac-sub">ReneSola 640W · 1 fila · 11 marcos · Riel 4.70 m · 26 Cross + 4 Yeti · 6 coples · Inv 8 kW.</div>
+            </button>
+            <button type="button" data-action="load-factory-modal" data-preset="16p" class="tac-card">
+              <div class="tac-card-top"><span class="c-white">16P (2×8)</span><span class="preset-tag">645W</span></div>
+              <div class="tac-sub">JA Solar 645W · 2 filas · 7 marcos · 28 L-Foot · 28 Climber · 28 Cross + 8 Yeti · 4 coples · Inv 10 kW.</div>
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <div class="sec-head" style="margin-bottom:6px;">
+            <span class="sec-label">3. Mis Presets Guardados</span>
+            <span id="lblSavedCount" class="sec-badge">0 guardados</span>
+          </div>
+          <div id="savedPresetsList" class="stack" style="gap:8px;"></div>
+        </div>
+
+        <div style="border-top:1px solid var(--border); padding-top:12px;">
+          <div class="sec-head" style="margin-bottom:8px;">
+            <span class="sec-label">4. Respaldo Rápido y Reinicio</span>
+          </div>
+          <div class="grid-2" style="margin-bottom:8px;">
+            <button type="button" data-action="export-json" class="tac-btn active">📋 COPIAR RESPALDO JSON</button>
+            <button type="button" data-action="toggle-import-json" class="tac-btn">📥 RESTAURAR JSON</button>
+          </div>
+
+          <div id="importJsonWrap" class="hidden stack" style="gap:8px; margin-bottom:10px; padding:10px; background:var(--bg); border:1px solid var(--cyan); border-radius:6px;">
+            <div class="mono c-cyan" style="font-size:10px;">Pega aquí el respaldo JSON copiado anteriormente:</div>
+            <textarea id="inputImportJson" rows="4" placeholder='[{"id":"...","name":"...","data":{...}}]' class="w-full" style="font-size:11px;min-height:84px;"></textarea>
+            <button type="button" data-action="confirm-import-json" class="cta-cyan" style="min-height:40px;padding:8px;">IMPORTAR PLANTILLAS</button>
+          </div>
+
+          <div id="factoryResetArea">
+            <button type="button" data-action="ask-factory-reset" class="tac-btn danger w-full">↺ RESTABLECER FÁBRICA (BORRAR AUTO-GUARDADO)</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <main class="main-wrap">
+
+    <!-- ================================================================= -->
+    <!-- TAB 01 // MISIÓN (ESTRUCTURA — SIN WATTS NI ELÉCTRICO)            -->
+    <!-- ================================================================= -->
+    <section id="tab-mision" class="tab-panel stack">
+      <div class="mgs-panel">
+        <div class="mgs-panel-hdr">
+          <span class="mgs-panel-title">01 // CONFIGURACIÓN DE ESTRUCTURA</span>
+          <div class="leds"><span class="led led-c"></span><span class="led led-a"></span><span class="led led-m"></span></div>
+        </div>
+        <div class="mgs-body">
+
+          <!-- 1. Cantidad de Paneles -->
+          <div>
+            <div class="sec-head">
+              <span class="sec-label">1. Cantidad de Paneles</span>
+              <span id="lblGridLayout" class="sec-badge">2 filas × 4 paneles</span>
+            </div>
+            <div class="stepper">
+              <button type="button" data-action="panel-step" data-delta="-1" class="stepper-btn">−</button>
+              <input id="inputPanelCount" type="number" min="1" max="200" step="1" value="8" class="stepper-input" />
+              <button type="button" data-action="panel-step" data-delta="1" class="stepper-btn">+</button>
+            </div>
+            <div class="grid-6" style="margin-top:8px;">
+              <button type="button" data-action="panel-preset" data-val="10" class="tac-btn panel-chip">10</button>
+              <button type="button" data-action="panel-preset" data-val="12" class="tac-btn panel-chip">12</button>
+              <button type="button" data-action="panel-preset" data-val="14" class="tac-btn panel-chip">14</button>
+              <button type="button" data-action="panel-preset" data-val="16" class="tac-btn panel-chip">16</button>
+              <button type="button" data-action="panel-preset" data-val="24" class="tac-btn panel-chip">24</button>
+              <button type="button" data-action="panel-preset" data-val="30" class="tac-btn panel-chip">30</button>
+            </div>
+          </div>
+
+          <!-- 2. Organización de Cama -->
+          <div>
+            <div class="sec-head"><span class="sec-label">2. Organización de Cama</span></div>
+            <div class="grid-2">
+              <button type="button" data-action="set-bed" data-bed="1" class="tac-card bed-card">
+                <div class="tac-card-top"><span>SENCILLA</span><span class="tac-dot"></span></div>
+                <div class="tac-sub">1 Fila (Tilt Up)</div>
+                <div class="tac-tag hidden">[ ACTIVO ]</div>
+              </button>
+              <button type="button" data-action="set-bed" data-bed="2" class="tac-card bed-card active">
+                <div class="tac-card-top"><span>DOBLE</span><span class="tac-dot"></span></div>
+                <div class="tac-sub">2 Filas (Multi Row)</div>
+                <div class="tac-tag">[ ACTIVO ]</div>
+              </button>
+              <button type="button" data-action="set-bed" data-bed="3" class="tac-card bed-card">
+                <div class="tac-card-top"><span>TRIPLE</span><span class="tac-dot"></span></div>
+                <div class="tac-sub">3 Filas (Multi Row)</div>
+                <div class="tac-tag hidden">[ ACTIVO ]</div>
+              </button>
+              <button type="button" data-action="set-bed" data-bed="4" class="tac-card bed-card">
+                <div class="tac-card-top"><span>CUÁDRUPLE</span><span class="tac-dot"></span></div>
+                <div class="tac-sub">4 Filas (Multi Row)</div>
+                <div class="tac-tag hidden">[ ACTIVO ]</div>
+              </button>
+            </div>
+          </div>
+
+          <!-- 3. Tipo de Estructura -->
+          <div style="border-top:1px solid var(--border); padding-top:14px;">
+            <div class="sec-head">
+              <span class="sec-label">3. Tipo de Estructura</span>
+              <span id="lblStructTypeShort" class="sec-badge">PARRILLA MULTI-ROW</span>
+            </div>
+            <div class="grid-2">
+              <button type="button" data-action="set-struct-type" data-struct="multirow" class="tac-card struct-type-card active">
+                <div class="tac-card-top"><span>Parrilla Multi-Row</span><span class="tac-dot"></span></div>
+                <div class="tac-sub">Con Climbers · Rieles E-O + Largueros N-S</div>
+                <div class="tac-tag">[ ACTIVO ]</div>
+              </button>
+              <button type="button" data-action="set-struct-type" data-struct="direct_rail" class="tac-card struct-type-card">
+                <div class="tac-card-top"><span>Riel Directo con Patas</span><span class="tac-dot"></span></div>
+                <div class="tac-sub">Sin Climbers · Sin largueros N-S (L-Foot + Tilt directo)</div>
+                <div class="tac-tag hidden">[ ACTIVO ]</div>
+              </button>
+            </div>
+          </div>
+
+          <!-- 4. Remate Final (Abrazaderas) -->
+          <div style="border-top:1px solid var(--border); padding-top:14px;">
+            <div class="sec-head">
+              <span class="sec-label">4. Remate Final (Abrazaderas)</span>
+              <span id="lblClampModeShort" class="sec-badge">CROSS + YETI</span>
+            </div>
+            <div class="grid-2">
+              <button type="button" data-action="set-clamp-mode" data-mode="cross_yeti" class="tac-card clamp-mode-card active">
+                <div class="tac-card-top"><span>Cross + Yeti Clamp</span><span class="tac-dot"></span></div>
+                <div class="tac-sub">Intermedia (Cross Clamp) + Final oculta (Yeti Clamp)</div>
+                <div class="tac-tag">[ ACTIVO ]</div>
+              </button>
+              <button type="button" data-action="set-clamp-mode" data-mode="cross_all" class="tac-card clamp-mode-card">
+                <div class="tac-card-top"><span>Cross Clamp en todo</span><span class="tac-dot"></span></div>
+                <div class="tac-sub">Suma intermedias + finales en un solo renglón</div>
+                <div class="tac-tag hidden">[ ACTIVO ]</div>
+              </button>
+            </div>
+          </div>
+
+          <!-- 5. Ángulo de Inclinación -->
+          <div style="border-top:1px solid var(--border); padding-top:14px;">
+            <div class="sec-head"><span class="sec-label">5. Ángulo de Inclinación</span></div>
+            <div class="grid-2">
+              <button type="button" data-action="set-tilt" data-tilt="10" class="tac-card tilt-card">
+                <div class="tac-card-top"><span>10°</span><span class="tac-dot"></span></div>
+                <div class="tac-sub">Bajo perfil / Viento</div>
+                <div class="tac-tag hidden">[ ACTIVO ]</div>
+              </button>
+              <button type="button" data-action="set-tilt" data-tilt="15" class="tac-card tilt-card active">
+                <div class="tac-card-top"><span>15°</span><span class="tac-dot"></span></div>
+                <div class="tac-sub">Estándar K2 México</div>
+                <div class="tac-tag">[ ACTIVO ]</div>
+              </button>
+              <button type="button" data-action="set-tilt" data-tilt="30" class="tac-card tilt-card">
+                <div class="tac-card-top"><span>30°</span><span class="tac-dot"></span></div>
+                <div class="tac-sub">Máx. solar anual Juárez</div>
+                <div class="tac-tag hidden">[ ACTIVO ]</div>
+              </button>
+              <button type="button" data-action="set-tilt" data-tilt="custom" class="tac-card tilt-card">
+                <div class="tac-card-top"><span>OTRO</span><span class="tac-dot"></span></div>
+                <div class="tac-sub">Manual (5° – 45°)</div>
+                <div class="tac-tag hidden">[ ACTIVO ]</div>
+              </button>
+            </div>
+            <div id="customTiltWrap" class="hidden" style="margin-top:10px; padding:10px; background:var(--bg); border:1px solid var(--cyan); border-radius:6px;">
+              <div class="sec-head" style="margin-bottom:6px;">
+                <span class="mono c-cyan" style="font-size:11px;">ÁNGULO PERSONALIZADO (5° – 45°)</span>
+              </div>
+              <div class="stepper">
+                <button type="button" data-action="tilt-step" data-delta="-1" class="stepper-btn">−</button>
+                <div class="stepper-box">
+                  <input id="inputCustomTilt" type="number" min="5" max="45" step="0.5" value="15" />
+                  <span class="stepper-unit">°</span>
+                </div>
+                <button type="button" data-action="tilt-step" data-delta="1" class="stepper-btn">+</button>
+              </div>
+            </div>
+            <div id="tiltNotice" class="alert-amber hidden" style="margin-top:8px;">
+              ⚠ Catálogo estándar K2 CrossRail Tilt Up cubre <strong>7°–25°</strong>. Arriba de 25° validar carga de viento y anclaje.
+            </div>
+          </div>
+
+          <!-- 6. Rieles de Soporte / Patas -->
+          <div style="border-top:1px solid var(--border); padding-top:14px;">
+            <div class="sec-head">
+              <span class="sec-label">6. Rieles de Soporte / Patas</span>
+              <span id="lblLegModeShort" class="sec-badge">90° AL TECHO</span>
+            </div>
+            <div class="grid-2">
+              <button type="button" data-action="set-leg-geom" data-geom="vertical" class="tac-card leg-geom-card active">
+                <div class="tac-card-top"><span>VERTICALES</span><span class="tac-dot"></span></div>
+                <div class="tac-sub">90° al techo (A plomo vertical)</div>
+                <div class="tac-tag">[ ACTIVO ]</div>
+              </button>
+              <button type="button" data-action="set-leg-geom" data-geom="k2_90" class="tac-card leg-geom-card">
+                <div class="tac-card-top"><span>INCLINADOS</span><span class="tac-dot"></span></div>
+                <div class="tac-sub">90° al riel N-S (K2 Tilt Up)</div>
+                <div class="tac-tag hidden">[ ACTIVO ]</div>
+              </button>
+            </div>
+            <div id="legGeomExplain" class="mono" style="font-size:10px;color:var(--muted);margin-top:6px;line-height:1.4;">
+              Postes a plomo vertical (H = Base + d·sen θ). Anclaje en techo C = d·cos θ.
+            </div>
+          </div>
+
+          <!-- 7. Altura Base de la Estructura -->
+          <div style="border-top:1px solid var(--border); padding-top:14px;">
+            <div class="sec-head">
+              <span class="sec-label">7. Altura Base (Sobre Techo)</span>
+              <span id="lblElevReadout" class="sec-badge">Pata Baja: 20 cm · Pata Alta: 117 cm</span>
+            </div>
+            <div class="grid-4" style="margin-bottom:8px;">
+              <button type="button" data-action="set-elev" data-cm="20" class="tac-btn elev-btn active">Estándar 20 cm</button>
+              <button type="button" data-action="set-elev" data-cm="70" class="tac-btn elev-btn">+0.5 m</button>
+              <button type="button" data-action="set-elev" data-cm="120" class="tac-btn elev-btn">+1.0 m</button>
+              <button type="button" data-action="set-elev" data-cm="170" class="tac-btn elev-btn">+1.5 m</button>
+            </div>
+            <div class="stepper">
+              <button type="button" data-action="elev-step" data-dir="-1" class="stepper-btn">−</button>
+              <div class="stepper-box">
+                <input id="inputBaseHeight" type="number" min="0" max="300" step="1" value="20" />
+                <span class="stepper-unit unit-label">cm</span>
+              </div>
+              <button type="button" data-action="elev-step" data-dir="1" class="stepper-btn">+</button>
+            </div>
+            <div id="elevAlert" class="alert-amber hidden" style="margin-top:8px;">
+              ⚠ ESTRUCTURA ELEVADA (&gt; 40 cm): Agregar <strong>contraventeos diagonales</strong> y evaluar sub-estructura en <strong>PTR / acero estructural</strong> para librar equipos y resistir viento.
+            </div>
+          </div>
+
+          <!-- 8. Largo de Riel Everest / K2 CrossRail -->
+          <div style="border-top:1px solid var(--border); padding-top:14px;">
+            <div class="sec-head">
+              <span class="sec-label">8. Largo de Riel Everest (48-X)</span>
+              <span id="lblRailFitMode" class="sec-badge">RIEL + CACHO QUE FALTA</span>
+            </div>
+            <div class="grid-6" style="margin-bottom:8px;">
+              <button type="button" data-action="set-rail-quick" data-cm="422" class="tac-btn rail-quick-btn active">4.22 m</button>
+              <button type="button" data-action="set-rail-quick" data-cm="427" class="tac-btn rail-quick-btn">4.27 m</button>
+              <button type="button" data-action="set-rail-quick" data-cm="460" class="tac-btn rail-quick-btn">4.60 m</button>
+              <button type="button" data-action="set-rail-quick" data-cm="470" class="tac-btn rail-quick-btn">4.70 m</button>
+              <button type="button" data-action="set-rail-quick" data-cm="480" class="tac-btn rail-quick-btn">4.80 m</button>
+              <input id="inputRailLenQuick" type="number" min="150" max="750" step="1" value="422" style="text-align:center;padding:6px 4px;font-size:12px;" title="Largo manual de riel" />
+            </div>
+            <div id="railFitVizMision" class="rail-fit-box ext"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Resumen Estructural Inmediato (Limpio sin códigos) -->
+      <div class="mgs-panel">
+        <div class="mgs-panel-hdr">
+          <span class="mgs-panel-title c-cyan">RESUMEN INMEDIATO DE ESTRUCTURA</span>
+          <div class="leds"><span class="led led-c"></span><span class="led led-a"></span><span class="led led-c"></span></div>
+        </div>
+        <div class="mgs-body">
+          <div class="kpi-grid">
+            <div class="kpi-card hi-cyan">
+              <div class="kpi-lbl c-cyan">Riel Everest (<span id="kpiRailLen">4.22 m</span>)</div>
+              <div class="kpi-val c-cyan"><span id="kpiTotalRails">11</span><span class="kpi-unit">barras</span></div>
+              <div id="kpiRailSub" class="kpi-sub">Aprovechamiento: 90%</div>
+            </div>
+            <div class="kpi-card hi-amber">
+              <div class="kpi-lbl c-amber">Cople / Extensión de riel</div>
+              <div class="kpi-val c-amber"><span id="kpiSplices">4</span><span class="kpi-unit">pzas</span></div>
+              <div id="kpiSplicesSub" class="kpi-sub">4 E-O + 0 N-S</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-lbl c-cyan">Abrazaderas (Paneles)</div>
+              <div class="kpi-val c-white"><span id="kpiCrossClamps">20</span><span class="kpi-unit">pzas</span></div>
+              <div id="kpiCrossSub" class="kpi-sub">12 Cross + 8 Yeti</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-lbl">Sujetador de rieles (Climber)</div>
+              <div class="kpi-val"><span id="kpiClimbers">16</span><span class="kpi-unit">pzas</span></div>
+              <div id="kpiClimberSub" class="kpi-sub">4 rieles E-O × 4 marcos</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-lbl">Pata en L (L-Foot) / Taquetes</div>
+              <div class="kpi-val"><span id="kpiLFoot">12</span><span class="kpi-unit">c/u</span></div>
+              <div id="kpiLFootSub" class="kpi-sub">4 marcos × 3 apoyos</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-lbl">Soporte Tilt / Zapata Tierra</div>
+              <div class="kpi-val"><span id="kpiTilts">10</span><span class="kpi-unit">/ <span id="kpiGLug">2</span></span></div>
+              <div id="kpiTiltSub" class="kpi-sub">Inclinación / Aterrizaje</div>
+            </div>
+          </div>
+
+          <button type="button" data-action="set-tab" data-tab="cortes" class="cta-cyan">
+            IR A 02 // CORTES, ANCLAJES Y OPTIMIZADOR →
+          </button>
+        </div>
+      </div>
+
+      <!-- Acordeón Colapsable: Ajustes Avanzados de Módulo y Riel -->
+      <div class="mgs-panel">
+        <button type="button" data-action="toggle-acc" data-target="accK2Body" data-arrow="accK2Arrow" class="mgs-panel-hdr w-full" style="border:none; border-radius:0; text-align:left; min-height:46px;">
+          <span class="mgs-panel-title">⚙ AJUSTES AVANZADOS DE MÓDULO Y ESTRUCTURA</span>
+          <span id="accK2Arrow" class="mono c-cyan">▼</span>
+        </button>
+        <div id="accK2Body" class="mgs-body hidden" style="border-top:1px solid var(--border);">
+          <div>
+            <div class="mono" style="font-size:11px;color:var(--text);margin-bottom:5px;font-weight:700;">MODELO DE PANEL FOTOVOLTAICO</div>
+            <select id="selectPanelModel" class="w-full">
+              <option value="se144_550" selected>Solarever SE-182 550W (144 cel) — 230.0 × 114.4 cm</option>
+              <option value="se156_585">Solarever SE-182 585W (156 cel) — 248.6 × 114.4 cm</option>
+              <option value="se156_600">Solarever SE-182 600W (156 cel) — 248.6 × 114.4 cm</option>
+              <option value="mod_625">Módulo 625W (Isc 16.15A) — 238.4 × 113.4 cm</option>
+              <option value="rs_640">ReneSola 640W N-Type Bifacial — 238.2 × 113.4 cm</option>
+              <option value="ja_645">JA Solar 645W N-Type Bifacial — 238.2 × 113.4 cm</option>
+              <option value="rs_655">ReneSola 655W N-Type Bifacial — 238.2 × 113.4 cm</option>
+              <option value="se120_450">Solarever SE-182 450W (120 cel) — 192.8 × 114.4 cm</option>
+              <option value="se108_410">Solarever SE-182 410W (108 cel) — 174.2 × 114.4 cm</option>
+              <option value="custom">Manual (medidas personalizadas)</option>
+            </select>
+          </div>
+
+          <div class="grid-2">
+            <div>
+              <div class="mono" style="font-size:10px;color:var(--muted);margin-bottom:4px;">Largo Panel (<span class="unit-label">cm</span>)</div>
+              <input id="inputPanelH" type="number" min="50" max="300" step="0.1" value="230.0" class="w-full" />
+            </div>
+            <div>
+              <div class="mono" style="font-size:10px;color:var(--muted);margin-bottom:4px;">Ancho Panel (<span class="unit-label">cm</span>)</div>
+              <input id="inputPanelW" type="number" min="30" max="200" step="0.1" value="114.4" class="w-full" />
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div>
+              <div class="mono" style="font-size:10px;color:var(--muted);margin-bottom:4px;">Separación Abrazaderas (<span class="unit-label">cm</span>)</div>
+              <input id="inputClampGap" type="number" min="0" max="5" step="0.1" value="1.5" class="w-full" />
+            </div>
+            <div>
+              <div class="mono" style="font-size:10px;color:var(--muted);margin-bottom:4px;">Margen Extremos (<span class="unit-label">cm</span>)</div>
+              <input id="inputEndMargin" type="number" min="0" max="10" step="0.5" value="4.0" class="w-full" />
+            </div>
+          </div>
+
+          <div>
+            <div class="mono" style="font-size:11px;color:var(--text);margin-bottom:5px;font-weight:700;">LARGO COMERCIAL RIEL EVEREST</div>
+            <select id="selectRailPreset" class="w-full" style="margin-bottom:8px;">
+              <option value="422" selected>Riel Everest 4.22 m (166")</option>
+              <option value="427">Riel Everest 4.27 m</option>
+              <option value="460">Riel Everest 4.60 m</option>
+              <option value="470">Riel Everest 4.70 m</option>
+              <option value="480">Riel Everest 4.80 m</option>
+              <option value="custom">Personalizado</option>
+            </select>
+            <div class="stepper-box" style="height:42px;">
+              <input id="inputRailLen" type="number" min="150" max="750" step="0.5" value="422" style="font-size:14px;" />
+              <span class="stepper-unit unit-label">cm</span>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div>
+              <div class="mono" style="font-size:10px;color:var(--muted);margin-bottom:4px;">Apoyos por Marco N-S</div>
+              <select id="selectSupportMode" class="w-full">
+                <option value="practical" selected>Práctico / Obra (3 apoyos en doble)</option>
+                <option value="k2_72">Modo K2 72-cel (4 apoyos en doble)</option>
+              </select>
+            </div>
+            <div>
+              <div class="mono" style="font-size:10px;color:var(--muted);margin-bottom:4px;">Material de Patas</div>
+              <select id="selectLegMat" class="w-full">
+                <option value="rail" selected>Cortar del mismo riel Everest</option>
+                <option value="ptr">Cotizar patas en PTR aparte</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================= -->
+    <!-- TAB 02 // CORTES                                                  -->
+    <!-- ================================================================= -->
+    <section id="tab-cortes" class="tab-panel hidden stack">
+      <div class="mgs-panel">
+        <div class="mgs-panel-hdr">
+          <span class="mgs-panel-title">02 // SEPARACIÓN DE MARCOS Y VOLADIZOS</span>
+          <span id="badgeCutLegMode" class="mono c-cyan" style="font-size:10px;font-weight:700;">PATAS VERTICALES</span>
+        </div>
+        <div class="mgs-body">
+          <div class="grid-2">
+            <button type="button" data-action="set-struct-type" data-struct="multirow" class="tac-btn struct-type-mini active">PARRILLA MULTI-ROW (CON CLIMBERS)</button>
+            <button type="button" data-action="set-struct-type" data-struct="direct_rail" class="tac-btn struct-type-mini">RIEL DIRECTO (SIN CLIMBERS)</button>
+          </div>
+
+          <div class="grid-2">
+            <button type="button" data-action="set-leg-geom" data-geom="vertical" class="tac-btn leg-geom-mini active">PATAS VERTICALES (90° TECHO)</button>
+            <button type="button" data-action="set-leg-geom" data-geom="k2_90" class="tac-btn leg-geom-mini">PATAS INCLINADAS (90° RIEL K2)</button>
+          </div>
+
+          <div>
+            <div class="sec-head">
+              <span class="sec-label">Separación Máxima entre Marcos (E-O)</span>
+              <span id="lblTargetSpan" class="sec-badge">130 cm</span>
+            </div>
+            <div class="grid-5" style="margin-bottom:8px;">
+              <button type="button" data-action="set-span" data-cm="80" class="tac-btn span-btn">80</button>
+              <button type="button" data-action="set-span" data-cm="100" class="tac-btn span-btn">100</button>
+              <button type="button" data-action="set-span" data-cm="120" class="tac-btn span-btn">120</button>
+              <button type="button" data-action="set-span" data-cm="130" class="tac-btn span-btn active">130</button>
+              <button type="button" data-action="set-span" data-cm="150" class="tac-btn span-btn">150</button>
+            </div>
+            <input id="sliderSpan" type="range" min="60" max="200" step="5" value="130" />
+          </div>
+
+          <div class="grid-2 sm-grid-4">
+            <div class="kpi-card">
+              <div class="kpi-lbl">Marcos N-S / Apoyos</div>
+              <div style="display:flex;align-items:center;gap:5px;margin-top:6px;">
+                <button type="button" data-action="frames-auto" id="btnFramesAuto" class="tac-btn" style="padding:4px 7px;min-height:36px;font-size:10px;">AUTO</button>
+                <button type="button" data-action="frames-step" data-delta="-1" class="bom-mini-btn">−</button>
+                <span id="lblFramesCount" class="mono c-white" style="font-size:17px;font-weight:700;min-width:22px;text-align:center;">4</span>
+                <button type="button" data-action="frames-step" data-delta="1" class="bom-mini-btn">+</button>
+              </div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-lbl c-cyan">Claro Real (E-O)</div>
+              <div id="lblActualSpan" class="kpi-val c-cyan" style="font-size:18px;margin-top:6px;">137.0 cm</div>
+              <div id="lblOverhang" class="kpi-sub">Voladizo: 30.0 cm</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-lbl">Huella Techo</div>
+              <div id="lblBedDims" class="kpi-val c-white" style="font-size:15px;margin-top:6px;">470 × 446 cm</div>
+              <div id="lblDepthSpan" class="kpi-sub">Riel A: 376 cm</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-lbl c-amber">Zona Rieles J–K</div>
+              <div id="lblJKZone" class="kpi-val c-amber" style="font-size:17px;margin-top:6px;">53–62 cm</div>
+              <div class="kpi-sub">Desde orilla del panel</div>
+            </div>
+          </div>
+
+          <div id="overhangAlert" class="alert-amber hidden"></div>
+        </div>
+      </div>
+
+      <!-- Lista de Cortes para Taller -->
+      <div class="mgs-panel">
+        <div class="mgs-panel-hdr">
+          <span class="mgs-panel-title c-cyan">LISTA DE CORTES PARA TALLER</span>
+          <span id="lblTotalPieces" class="mono c-amber" style="font-size:11px;">-- PIEZAS</span>
+        </div>
+        <div class="mgs-body" style="gap:10px;">
+          <div id="railFitVizCortes" class="rail-fit-box ext"></div>
+          <div id="cutListContainer" class="stack" style="gap:7px;"></div>
+          <div id="eoNoticeBox" class="alert-cyan"></div>
+        </div>
+      </div>
+
+      <!-- Marcado de Anclajes en Techo -->
+      <div class="mgs-panel">
+        <div class="mgs-panel-hdr">
+          <span class="mgs-panel-title c-amber">MARCADO DE ANCLAJES EN TECHO (TIRALÍNEAS)</span>
+          <span class="mono c-cyan" style="font-size:10px;">DESDE L-FOOT FRENTE</span>
+        </div>
+        <div class="mgs-body" style="gap:7px;">
+          <div id="anchorListContainer" class="stack" style="gap:7px;"></div>
+        </div>
+      </div>
+
+      <!-- Optimizador Visual 1D FFD -->
+      <div class="mgs-panel">
+        <div class="mgs-panel-hdr">
+          <span class="mgs-panel-title">OPTIMIZADOR DE BARRAS (1D FFD · KERF 3mm)</span>
+          <span id="lblBinSummary" class="mono c-cyan" style="font-size:11px;">-- barras</span>
+        </div>
+        <div class="mgs-body">
+          <div class="grid-2 no-print">
+            <button type="button" data-action="set-leg-mat" data-mat="rail" class="tac-btn leg-mat-btn active">PATAS DE RIEL EVEREST</button>
+            <button type="button" data-action="set-leg-mat" data-mat="ptr" class="tac-btn leg-mat-btn">PATAS EN PTR APARTE</button>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;font-size:10px;" class="mono">
+            <span><span style="display:inline-block;width:9px;height:9px;background:var(--cyan);margin-right:4px;"></span>E-O Horiz.</span>
+            <span><span style="display:inline-block;width:9px;height:9px;background:var(--amber);margin-right:4px;"></span>Larguero N-S</span>
+            <span><span style="display:inline-block;width:9px;height:9px;background:var(--green);margin-right:4px;"></span>Patas</span>
+            <span><span style="display:inline-block;width:9px;height:9px;background:#a78bfa;margin-right:4px;"></span>Tirante Diag.</span>
+          </div>
+          <div id="binContainer" class="stack" style="gap:10px;"></div>
+        </div>
+      </div>
+
+      <!-- Torques Oficiales K2 -->
+      <div class="mgs-panel">
+        <button type="button" data-action="toggle-acc" data-target="accTorqueBody" data-arrow="accTorqueArrow" class="mgs-panel-hdr w-full" style="border:none; border-radius:0; text-align:left; min-height:46px;">
+          <span class="mgs-panel-title c-amber">🔧 TORQUES DE APRIETE RECOMENDADOS</span>
+          <span id="accTorqueArrow" class="mono c-amber">▼</span>
+        </button>
+        <div id="accTorqueBody" class="mgs-body hidden" style="border-top:1px solid var(--border); gap:8px;">
+          <div class="cut-row"><span>Tornillos M10 (Pata en L, Soporte Tilt, Cople de riel)</span><strong class="c-cyan">25.8 ft-lbs (35 Nm)</strong></div>
+          <div class="cut-row"><span>Abrazadera Cross Clamp M8 (Dado 13 mm)</span><strong class="c-cyan">12 ft-lbs (16.3 Nm)</strong></div>
+          <div class="cut-row"><span>Sujetador de rieles Climber M8</span><strong class="c-cyan">10.3–11.8 ft-lbs (14–16 Nm)</strong></div>
+          <div class="cut-row"><span>Zapata de aterrizaje (M8 / Terminal #6–#8 Dado 7/16")</span><strong class="c-cyan">14 Nm / 3–5 ft-lbs</strong></div>
+          <div class="cut-row"><span>Sujetadores de microinversor y tirantes</span><strong class="c-cyan">10.3 ft-lbs (14 Nm)</strong></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================= -->
+    <!-- TAB 03 // RADAR (ROTACIÓN DIRECTA CON DEDO + BRÚJULA FULL-WIDTH)  -->
+    <!-- ================================================================= -->
+    <section id="tab-radar" class="tab-panel hidden stack">
+      <div class="grid-3 no-print">
+        <button type="button" data-action="set-radar-tab" data-sub="compass" class="tac-btn radar-sub-btn active">🧭 BRÚJULA SOLAR</button>
+        <button type="button" data-action="set-radar-tab" data-sub="side" class="tac-btn radar-sub-btn">📐 PERFIL LATERAL</button>
+        <button type="button" data-action="set-radar-tab" data-sub="top" class="tac-btn radar-sub-btn">🗺️ MAPA SUPERIOR</button>
+      </div>
+
+      <!-- SUB-TAB 1: BRÚJULA SOLAR -->
+      <div id="radar-compass" class="radar-panel stack">
+        <div class="mgs-panel">
+          <div class="mgs-panel-hdr">
+            <span class="mgs-panel-title c-cyan">RADAR/SONAR // CD. JUÁREZ (31.69°N, 106.42°W)</span>
+            <div class="leds"><span class="led led-c"></span><span class="led led-a"></span><span class="led led-r"></span></div>
+          </div>
+          <div class="mgs-body">
+            <!-- Guidance Banner -->
+            <div id="compassStatusBox" class="kpi-card hi-amber">
+              <div id="compassGuidance" class="mono c-amber" style="font-size:14px;font-weight:700;">GIRA 20° A LA DERECHA ↻</div>
+              <div id="compassDetail" class="mono" style="font-size:11px;color:var(--muted);margin-top:3px;">AZIMUT: 160° · OBJETIVO: 180° SUR VERDADERO (+7.6° E)</div>
+            </div>
+
+            <!-- Direct Finger-Drag Radar Dial -->
+            <div class="svg-box">
+              <div class="mono c-amber" style="font-size:11px;font-weight:700;margin-bottom:2px;">▲ FRENTE DEL CELULAR</div>
+              <div id="radarDragModePill" class="mono c-cyan" style="font-size:10px;margin-bottom:6px;opacity:0.9;">↻ MODO TÁCTIL: GIRA EL RADAR CON EL DEDO</div>
+              <div id="radarDialWrap" class="radar-dial-wrap">
+                <svg id="radarDialSvg" viewBox="0 0 360 360" style="width:100%;height:auto;pointer-events:none;">
+                  <circle cx="180" cy="180" r="156" fill="rgba(68,219,200,0.06)" stroke="#344739" stroke-width="2"/>
+                  <circle cx="180" cy="180" r="118" fill="none" stroke="#1a261e" stroke-width="1" stroke-dasharray="4 4"/>
+                  <circle cx="180" cy="180" r="78" fill="none" stroke="#1a261e" stroke-width="1"/>
+                  <line x1="24" y1="180" x2="336" y2="180" stroke="#1a261e" stroke-width="1"/>
+                  <line x1="180" y1="24" x2="180" y2="336" stroke="#1a261e" stroke-width="1"/>
+                  <g class="radar-sweep">
+                    <path d="M 180 180 L 180 24 A 156 156 0 0 1 258 45 Z" fill="rgba(68,219,200,0.16)"/>
+                  </g>
+                  <g id="compassRose" style="transform-origin:180px 180px;">
+                    <text x="180" y="48" text-anchor="middle" fill="#e05252" font-family="monospace" font-size="18" font-weight="700">N</text>
+                    <text x="314" y="186" text-anchor="middle" fill="#dce8dc" font-family="monospace" font-size="16" font-weight="700">E</text>
+                    <text x="180" y="324" text-anchor="middle" fill="#44dbc8" font-family="monospace" font-size="18" font-weight="700">S</text>
+                    <text x="46" y="186" text-anchor="middle" fill="#dce8dc" font-family="monospace" font-size="16" font-weight="700">W</text>
+                    <path d="M 180 180 L 166 334 A 154 154 0 0 0 194 334 Z" fill="rgba(68,219,200,0.28)"/>
+                    <line x1="180" y1="180" x2="180" y2="308" stroke="#44dbc8" stroke-width="3.5"/>
+                    <polygon points="180,334 170,306 190,306" fill="#44dbc8"/>
+                    <line x1="180" y1="180" x2="180" y2="68" stroke="#e05252" stroke-width="2" stroke-opacity="0.7"/>
+                  </g>
+                  <polygon points="180,6 172,20 188,20" fill="#e6b84c"/>
+                  <circle cx="180" cy="180" r="25" fill="#0b100c" stroke="#44dbc8" stroke-width="1.8"/>
+                  <text id="compassCenterDeg" x="180" y="185" text-anchor="middle" fill="#44dbc8" font-family="monospace" font-size="14" font-weight="700">160°</text>
+                </svg>
+              </div>
+            </div>
+
+            <!-- FULL-WIDTH LIVE COMPASS CONTROL CARD (No Manual Slider!) -->
+            <div class="kpi-card hi-cyan w-full" style="display:flex;flex-direction:column;gap:10px;">
+              <button type="button" data-action="toggle-compass" id="btnToggleCompass" class="cta-cyan" style="min-height:50px;font-size:14px;">
+                📡 ACTIVAR BRÚJULA EN VIVO
+              </button>
+              <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
+                <div class="mono" style="font-size:10px;color:var(--muted);line-height:1.4;flex:1;min-width:180px;">
+                  Android / Tank 8849: Enciende <strong>Ubicación</strong> y calibra en forma de <strong>8</strong> · iPhone: Acepta permiso de orientación.
+                </div>
+                <button type="button" data-action="toggle-beep" id="btnBeepToggle" class="tac-btn active" style="padding:6px 12px;min-height:36px;font-size:11px;flex-shrink:0;">
+                  🔊 SONIDO CODEC: ON
+                </button>
+              </div>
+            </div>
+
+            <div class="cut-row" style="font-size:11px;">
+              <span>Pérdida por desviación (±30°→10–15% · ±60°→20–30%):</span>
+              <strong id="solareverLossVal" class="c-cyan">20° · ~7%</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="mgs-panel">
+          <div class="mgs-panel-hdr">
+            <span class="mgs-panel-title c-amber">TRAYECTORIA SOLAR ANUAL // CD. JUÁREZ</span>
+            <span id="tiltEffBadge" class="mono c-cyan" style="font-size:11px;font-weight:700;">15°: ~96.5%</span>
+          </div>
+          <div class="mgs-body">
+            <div class="svg-box">
+              <svg viewBox="0 0 360 155" style="width:100%;max-width:460px;height:auto;">
+                <line x1="20" y1="134" x2="340" y2="134" stroke="#8fa390" stroke-width="1.5"/>
+                <text x="22" y="149" fill="#8fa390" font-family="monospace" font-size="10">ESTE</text>
+                <text x="180" y="149" text-anchor="middle" fill="#44dbc8" font-family="monospace" font-size="10" font-weight="700">SUR VERDADERO 180°</text>
+                <text x="338" y="149" text-anchor="end" fill="#8fa390" font-family="monospace" font-size="10">OESTE</text>
+                <path d="M 35 134 Q 180 -60 325 134" fill="none" stroke="#e6b84c" stroke-width="2" stroke-dasharray="4 3"/>
+                <text x="188" y="32" fill="#e6b84c" font-family="monospace" font-size="9.5">VERANO: 81.7°</text>
+                <path d="M 55 134 Q 180 6 305 134" fill="none" stroke="#44dbc8" stroke-width="2"/>
+                <text x="188" y="68" fill="#44dbc8" font-family="monospace" font-size="9.5">EQUINOCCIO: 58.3°</text>
+                <path d="M 80 134 Q 180 66 280 134" fill="none" stroke="#8fa390" stroke-width="1.8" stroke-dasharray="3 3"/>
+                <text x="188" y="102" fill="#dce8dc" font-family="monospace" font-size="9.5">INVIERNO: 34.9°</text>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUB-TAB 2: PERFIL LATERAL -->
+      <div id="radar-side" class="radar-panel hidden mgs-panel">
+        <div class="mgs-panel-hdr">
+          <span id="lblSideTitle" class="mgs-panel-title">PERFIL LATERAL // PATAS VERTICALES</span>
+          <span class="mono c-cyan" style="font-size:10px;">ELEVACIÓN</span>
+        </div>
+        <div class="mgs-body">
+          <div class="svg-box"><svg id="svgSide" viewBox="0 0 700 330" style="width:100%;height:auto;"></svg></div>
+        </div>
+      </div>
+
+      <!-- SUB-TAB 3: MAPA SUPERIOR -->
+      <div id="radar-top" class="radar-panel hidden mgs-panel">
+        <div class="mgs-panel-hdr">
+          <span class="mgs-panel-title">MAPA SUPERIOR // ABRAZADERAS, MARCOS Y COPLES</span>
+          <span class="mono c-cyan" style="font-size:10px;">PLANTA</span>
+        </div>
+        <div class="mgs-body">
+          <div class="svg-box"><svg id="svgTop" viewBox="0 0 700 355" style="width:100%;height:auto;"></svg></div>
+          <div id="radarFootprint" class="cut-row c-cyan" style="font-size:11px;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================= -->
+    <!-- TAB 04 // ENERGÍA (AGNÓSTICO + NOM-001-SEDE)                      -->
+    <!-- ================================================================= -->
+    <section id="tab-energia" class="tab-panel hidden stack">
+      <div class="mgs-panel">
+        <div class="mgs-panel-hdr">
+          <span class="mgs-panel-title c-amber">04 // POTENCIA Y SISTEMA ELÉCTRICO (NOM-001-SEDE)</span>
+          <div class="leds"><span class="led led-a"></span><span class="led led-c"></span><span class="led led-m"></span></div>
+        </div>
+        <div class="mgs-body">
+
+          <!-- 1. Potencia por Panel -->
+          <div>
+            <div class="sec-head">
+              <span class="sec-label">1. Potencia por Panel (Watts)</span>
+              <span id="lblTotalKwp" class="sec-badge">8 × 550 W = 4.40 kWp</span>
+            </div>
+            <div class="stepper" style="margin-bottom:8px;">
+              <button type="button" data-action="watts-step" data-delta="-5" class="stepper-btn amber">−</button>
+              <div class="stepper-box">
+                <input id="inputWatts" type="number" min="100" max="900" step="5" value="550" />
+                <span class="stepper-unit">W</span>
+              </div>
+              <button type="button" data-action="watts-step" data-delta="5" class="stepper-btn amber">+</button>
+            </div>
+            <div class="grid-4 sm-grid-8" style="margin-bottom:10px;">
+              <button type="button" data-action="watts-preset" data-val="450" class="tac-btn watts-chip">450W</button>
+              <button type="button" data-action="watts-preset" data-val="550" class="tac-btn watts-chip active-amber">550W</button>
+              <button type="button" data-action="watts-preset" data-val="585" class="tac-btn watts-chip">585W</button>
+              <button type="button" data-action="watts-preset" data-val="600" class="tac-btn watts-chip">600W</button>
+              <button type="button" data-action="watts-preset" data-val="625" class="tac-btn watts-chip">625W</button>
+              <button type="button" data-action="watts-preset" data-val="640" class="tac-btn watts-chip">640W</button>
+              <button type="button" data-action="watts-preset" data-val="645" class="tac-btn watts-chip">645W</button>
+              <button type="button" data-action="watts-preset" data-val="655" class="tac-btn watts-chip">655W</button>
+            </div>
+            <div class="grid-2">
+              <div>
+                <div class="mono" style="font-size:10px;color:var(--muted);margin-bottom:3px;">Voc a 25°C (V)</div>
+                <input id="inputVoc" type="number" min="15" max="90" step="0.01" value="49.7" class="w-full" />
+              </div>
+              <div>
+                <div class="mono" style="font-size:10px;color:var(--muted);margin-bottom:3px;">Isc (A)</div>
+                <input id="inputIsc" type="number" min="3" max="25" step="0.01" value="13.98" class="w-full" />
+              </div>
+            </div>
+          </div>
+
+          <!-- 2. Topología -->
+          <div style="border-top:1px solid var(--border); padding-top:14px;">
+            <div class="sec-head"><span class="sec-label">2. Topología de Inversión</span></div>
+            <div class="grid-2">
+              <button type="button" data-action="set-inv-type" data-type="central" class="tac-card inv-type-card active">
+                <div class="tac-card-top"><span>INVERSOR CENTRAL</span><span class="tac-dot"></span></div>
+                <div class="tac-sub">String Inverter (Cualquier marca)</div>
+                <div class="tac-tag">[ ACTIVO ]</div>
+              </button>
+              <button type="button" data-action="set-inv-type" data-type="micro" class="tac-card inv-type-card">
+                <div class="tac-card-top"><span>MICROINVERSORES</span><span class="tac-dot"></span></div>
+                <div class="tac-sub">2500W / 2000W / 1200W</div>
+                <div class="tac-tag hidden">[ ACTIVO ]</div>
+              </button>
+            </div>
+          </div>
+
+          <!-- BLOQUE A: INVERSOR CENTRAL -->
+          <div id="blockCentral" class="stack" style="gap:14px;">
+            <div>
+              <div class="mono" style="font-size:10px;color:var(--muted);margin-bottom:4px;">MARCA / MODELO DE INVERSOR (LIBRE)</div>
+              <input id="inputInvBrand" type="text" value="Inversor Central String" class="w-full" />
+            </div>
+
+            <div class="grid-2">
+              <div>
+                <div class="mono" style="font-size:11px;color:var(--text);margin-bottom:5px;font-weight:700;">CAPACIDAD INVERSOR</div>
+                <select id="selectCentralKw" class="w-full">
+                  <option value="3">3 kW</option>
+                  <option value="5" selected>5 kW</option>
+                  <option value="6">6 kW</option>
+                  <option value="8">8 kW</option>
+                  <option value="10">10 kW</option>
+                  <option value="12">12 kW</option>
+                  <option value="15">15 kW</option>
+                  <option value="20">20 kW</option>
+                  <option value="25">25 kW</option>
+                  <option value="30">30 kW</option>
+                  <option value="40">40 kW</option>
+                  <option value="50">50 kW</option>
+                </select>
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:6px;">
+                  <span id="lblInvSuggest" class="mono" style="font-size:10px;color:var(--muted);">Sugerido: 5 kW</span>
+                  <button type="button" data-action="apply-sug-inv" class="tac-btn active" style="padding:4px 8px;min-height:34px;font-size:10px;">APLICAR SUGERIDO</button>
+                </div>
+              </div>
+              <div>
+                <div class="mono" style="font-size:11px;color:var(--text);margin-bottom:5px;font-weight:700;">SERVICIO AC (MÉXICO)</div>
+                <select id="selectAcGrid" class="w-full">
+                  <option value="127_mono">1F 127V (2H · &lt;1.5 kW)</option>
+                  <option value="220_bi" selected>2F 220/240V (3H · 2–15 kW)</option>
+                  <option value="220_tri">3F 220V (4H · &gt;15 kW)</option>
+                  <option value="480_tri">3F 480V (4H · &gt;15 kW)</option>
+                </select>
+                <div id="lblAcCurrent" class="mono c-cyan" style="font-size:10px;margin-top:6px;">I_ac: 22.7 A · DC/AC: 0.88</div>
+              </div>
+            </div>
+
+            <!-- Vmax DC -->
+            <div>
+              <div class="mono" style="font-size:11px;color:var(--text);font-weight:700;margin-bottom:6px;">VOLTAJE MÁX DC DEL INVERSOR (Vmax DC)</div>
+              <div class="grid-5">
+                <button type="button" data-action="set-vmax" data-v="550" class="tac-btn vmax-btn">550V</button>
+                <button type="button" data-action="set-vmax" data-v="600" class="tac-btn vmax-btn active">600V</button>
+                <button type="button" data-action="set-vmax" data-v="1000" class="tac-btn vmax-btn">1000V</button>
+                <button type="button" data-action="set-vmax" data-v="1500" class="tac-btn vmax-btn">1500V</button>
+                <input id="inputVmaxDc" type="number" min="200" max="1500" step="10" value="600" style="text-align:center;padding:6px 4px;font-size:12px;" />
+              </div>
+            </div>
+
+            <!-- Cadenas -->
+            <div class="kpi-card">
+              <div class="sec-head" style="margin-bottom:8px;">
+                <div>
+                  <div class="sec-label">3. Cadenas (Strings)</div>
+                  <div id="lblStringsDist" class="mono c-cyan" style="font-size:12px;margin-top:2px;">2 cadenas × 4 paneles</div>
+                </div>
+              </div>
+              <div class="stepper">
+                <button type="button" data-action="strings-step" data-delta="-1" class="stepper-btn">−</button>
+                <input id="inputStrings" type="number" min="1" max="50" step="1" value="2" class="stepper-input" />
+                <button type="button" data-action="strings-step" data-delta="1" class="stepper-btn">+</button>
+              </div>
+            </div>
+
+            <!-- Verificador Voltaje en Frío (-10°C) -->
+            <div id="coldCheckCard" class="kpi-card hi-green">
+              <div class="sec-head" style="margin-bottom:4px;">
+                <span id="lblColdVerdict" class="mono c-green" style="font-size:12px;font-weight:700;">[ OK ] VOLTAJE FRÍO (−10°C) SEGURO</span>
+                <span id="lblColdPct" class="mono c-cyan" style="font-size:11px;font-weight:700;">36% de Vmax</span>
+              </div>
+              <div id="lblColdDetail" class="kpi-sub">Voc (25°C): 198.8 V · Voc (−10°C): 218.3 V · Límite: 600 V</div>
+            </div>
+
+            <!-- Calculadora DC NOM-001-SEDE -->
+            <div class="kpi-card hi-amber">
+              <div class="sec-head" style="margin-bottom:4px;">
+                <span class="mono c-amber" style="font-size:11px;font-weight:700;">⚡ CALCULADORA DC (NOM-001-SEDE ART. 690)</span>
+                <span id="lblFuseRuleBadge" class="sec-badge">Fusible 25A</span>
+              </div>
+              <div id="lblDcNormDetail" class="kpi-sub" style="color:var(--text);"></div>
+            </div>
+
+            <div id="centralElecGrid" class="kpi-grid"></div>
+          </div>
+
+          <!-- BLOQUE B: MICROINVERSORES -->
+          <div id="blockMicro" class="hidden stack" style="gap:14px;">
+            <div class="grid-2">
+              <div>
+                <div class="mono" style="font-size:11px;color:var(--text);margin-bottom:5px;font-weight:700;">MODELO MICROINVERSOR</div>
+                <select id="selectMicroModel" class="w-full">
+                  <option value="2500_4" selected>2500W · 4-en-1 (4 paneles / micro)</option>
+                  <option value="2000_4">2000W · 4-en-1 (4 paneles / micro)</option>
+                  <option value="1200_2">1200W · 2-en-1 (2 paneles / micro)</option>
+                </select>
+              </div>
+              <div>
+                <div class="mono" style="font-size:11px;color:var(--text);margin-bottom:5px;font-weight:700;">SERVICIO AC</div>
+                <select id="selectAcGridMicro" class="w-full">
+                  <option value="220_bi" selected>2F 220/240V (3H)</option>
+                  <option value="127_mono">1F 127V (2H)</option>
+                  <option value="220_tri">3F 220V (4H)</option>
+                  <option value="480_tri">3F 480V (4H)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="kpi-card">
+              <div class="sec-head" style="margin-bottom:8px;">
+                <span class="sec-label">Cantidad de Microinversores</span>
+                <button type="button" data-action="micro-auto" id="btnMicroAuto" class="tac-btn active" style="padding:4px 10px;min-height:34px;font-size:10px;">AUTO</button>
+              </div>
+              <div class="stepper">
+                <button type="button" data-action="micro-step" data-delta="-1" class="stepper-btn amber">−</button>
+                <input id="inputMicroQty" type="number" min="1" max="100" step="1" value="2" class="stepper-input" />
+                <button type="button" data-action="micro-step" data-delta="1" class="stepper-btn amber">+</button>
+              </div>
+            </div>
+
+            <div id="microTelemetry" class="kpi-grid"></div>
+          </div>
+
+          <!-- 4. Regla del 120% en Tablero Principal AC (Art. 705) -->
+          <div style="border-top:1px solid var(--border); padding-top:14px;">
+            <div class="sec-head">
+              <span class="sec-label">4. Regla del 120% en Tablero AC (Art. 705)</span>
+              <span id="lblBusbarMaxSolar" class="sec-badge">Máx. Solar: 20 A</span>
+            </div>
+            <div class="grid-2" style="margin-bottom:10px;">
+              <div>
+                <div class="mono" style="font-size:10px;color:var(--muted);margin-bottom:4px;">BARRA PRINCIPAL (A)</div>
+                <input id="inputBusbarA" type="number" min="50" max="800" step="5" value="100" class="w-full" />
+              </div>
+              <div>
+                <div class="mono" style="font-size:10px;color:var(--muted);margin-bottom:4px;">BREAKER PRINCIPAL (A)</div>
+                <input id="inputMainBreakerA" type="number" min="20" max="600" step="5" value="100" class="w-full" />
+              </div>
+            </div>
+            <div id="busbar120Card" class="kpi-card hi-red">
+              <div class="sec-head" style="margin-bottom:4px;">
+                <span id="lblBusbarVerdict" class="mono c-red" style="font-size:12px;font-weight:700;">[ ! ] EXCEDE REGLA 120%</span>
+              </div>
+              <div id="lblBusbarDetail" class="kpi-sub"></div>
+            </div>
+          </div>
+
+          <!-- 5. Checklist Puesta en Marcha -->
+          <div style="border-top:1px solid var(--border); padding-top:14px;">
+            <div class="sec-head">
+              <span class="sec-label">5. Checklist Puesta en Marcha (NOM / CFE)</span>
+              <div style="display:flex;align-items:center;gap:6px;">
+                <span id="lblChkProgress" class="sec-badge">0 / 9</span>
+                <button type="button" data-action="reset-checklist" class="preset-mini">↺</button>
+              </div>
+            </div>
+            <div id="checklistContainer" class="stack" style="gap:6px;"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================= -->
+    <!-- TAB 05 // PEDIDO (REQUISICIÓN LIMPIA SIN CÓDIGOS DE CATÁLOGO)     -->
+    <!-- ================================================================= -->
+    <section id="tab-pedido" class="tab-panel hidden stack">
+      <div class="mgs-panel no-print">
+        <div class="mgs-panel-hdr">
+          <span class="mgs-panel-title c-cyan">05 // REQUISICIÓN DE MATERIALES</span>
+          <button type="button" data-action="reset-bom" class="preset-mini">↺ RECALCULAR AUTO</button>
+        </div>
+        <div class="mgs-body" style="gap:10px;">
+          <div>
+            <div class="mono" style="font-size:10px;color:var(--muted);margin-bottom:4px;">REFERENCIA TÉCNICA TEMPORAL (SOLO SESIÓN — NO SE GUARDA)</div>
+            <input id="inputSessionRef" type="text" placeholder="Referencia técnica temporal — no se guarda" class="w-full" />
+          </div>
+
+          <div>
+            <div class="mono" style="font-size:10px;color:var(--muted);margin-bottom:5px;">REMATE FINAL DE ABRAZADERAS</div>
+            <div class="grid-2">
+              <button type="button" data-action="set-clamp-mode" data-mode="cross_yeti" class="tac-btn clamp-mode-mini active">Cross + Yeti (Separado)</button>
+              <button type="button" data-action="set-clamp-mode" data-mode="cross_all" class="tac-btn clamp-mode-mini">Cross Clamp en todo</button>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <button type="button" data-action="copy-wa" class="cta-cyan">📋 COPIAR PEDIDO WHATSAPP</button>
+            <button type="button" data-action="print-pdf" class="cta-muted">🖨️ IMPRIMIR / PDF</button>
+          </div>
+          <button type="button" data-action="open-presets" class="cta-amber">★ GUARDAR COMO PRESET</button>
+        </div>
+      </div>
+
+      <!-- 1. Estructura de Montaje -->
+      <div class="mgs-panel">
+        <div class="mgs-panel-hdr">
+          <span class="mgs-panel-title c-cyan">1. ESTRUCTURA DE MONTAJE</span>
+          <div class="leds"><span class="led led-c"></span><span class="led led-a"></span><span class="led led-m"></span></div>
+        </div>
+        <div id="bomStructList"></div>
+      </div>
+
+      <!-- 2. Sistema Eléctrico y Cableado -->
+      <div class="mgs-panel">
+        <div class="mgs-panel-hdr">
+          <span class="mgs-panel-title c-amber">2. SISTEMA ELÉCTRICO Y CABLEADO (NOM-001-SEDE)</span>
+          <div class="leds"><span class="led led-a"></span><span class="led led-c"></span><span class="led led-m"></span></div>
+        </div>
+        <div id="bomElecList"></div>
+      </div>
+
+      <!-- 3. Conceptos Extra -->
+      <div class="mgs-panel no-print">
+        <div class="mgs-panel-hdr">
+          <span class="mgs-panel-title">3. AGREGAR CONCEPTO EXTRA</span>
+        </div>
+        <div class="mgs-body" style="gap:10px;">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <input id="inputExtraName" type="text" placeholder="Ej. Impermeabilizante, Sellador, Tubería conduit..." style="flex:1;min-width:170px;" />
+            <input id="inputExtraQty" type="number" min="1" max="999" value="1" style="width:76px;text-align:center;" />
+            <button type="button" data-action="add-extra" class="tac-btn active" style="padding:0 14px;">+ AGREGAR</button>
+          </div>
+          <div id="bomExtraList" class="stack" style="gap:6px;"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+  (function () {
+    'use strict';
+
+    const CM_PER_IN = 2.54;
+    const SAW_KERF_CM = 0.3;
+    const JUAREZ_DECLINATION = 7.6;
+    const STORAGE_AUTOSAVE_KEY = 'mps_v56_autosave';
+    const STORAGE_PRESETS_KEY = 'mps_v56_presets';
+
+    // Safe Storage Wrapper with automatic in-memory fallback
+    const memStore = {};
+    const safeStorage = {
+      get(key) {
+        try {
+          const raw = window.localStorage.getItem(key);
+          return raw !== null ? raw : (key in memStore ? memStore[key] : null);
+        } catch (e) {
+          return key in memStore ? memStore[key] : null;
+        }
+      },
+      set(key, val) {
+        memStore[key] = val;
+        try {
+          window.localStorage.setItem(key, val);
+          return true;
+        } catch (e) {
+          return false;
+        }
+      },
+      remove(key) {
+        delete memStore[key];
+        try { window.localStorage.removeItem(key); } catch (e) {}
+      }
+    };
+
+    const PANEL_PRESETS = {
+      se144_550: { name: 'Solarever SE-182 550W (144 cel)', h: 230.0, w: 114.4, j: 53.0, k: 62.0, voc: 49.7, isc: 13.98, watts: 550 },
+      se156_585: { name: 'Solarever SE-182 585W (156 cel)', h: 248.6, w: 114.4, j: 57.0, k: 67.0, voc: 53.6, isc: 13.81, watts: 585 },
+      se156_600: { name: 'Solarever SE-182 600W (156 cel)', h: 248.6, w: 114.4, j: 57.0, k: 67.0, voc: 53.9, isc: 14.12, watts: 600 },
+      mod_625:   { name: 'Módulo 625W', h: 238.4, w: 113.4, j: 52.0, k: 60.0, voc: 52.8, isc: 16.15, watts: 625 },
+      rs_640:    { name: 'ReneSola 640W N-Type Bifacial', h: 238.2, w: 113.4, j: 52.0, k: 60.0, voc: 53.86, isc: 14.99, watts: 640 },
+      ja_645:    { name: 'JA Solar 645W N-Type Bifacial', h: 238.2, w: 113.4, j: 52.0, k: 60.0, voc: 49.96, isc: 16.53, watts: 645 },
+      rs_655:    { name: 'ReneSola 655W N-Type Bifacial', h: 238.2, w: 113.4, j: 52.0, k: 60.0, voc: 54.4, isc: 15.1, watts: 655 },
+      se120_450: { name: 'Solarever SE-182 450W (120 cel)', h: 192.8, w: 114.4, j: 44.5, k: 48.0, voc: 40.8, isc: 13.91, watts: 450 },
+      se108_410: { name: 'Solarever SE-182 410W (108 cel)', h: 174.2, w: 114.4, j: 40.5, k: 45.0, voc: 36.7, isc: 14.01, watts: 410 },
+    };
+
+    const CHECKLIST_ITEMS = [
+      '[DC] Verificar torque en caja combinadora y cierre hermético ("clic") en conectores MC4.',
+      '[DC] Comprobar polaridad (+ / −) con multímetro antes de conectar al inversor.',
+      '[DC] Medir Voc de cada cadena y confirmar diferencia < 2% entre cadenas.',
+      '[DC] Verificar aislamiento a tierra: 0 V entre (+) y tierra, y entre (−) y tierra.',
+      '[AC] Con breaker solar OFF, medir voltaje de red (220–240 V F-F; 110–127 V F-N).',
+      '[AC] Confirmar voltaje Neutro – Tierra Física < 2 V (varilla Copperweld < 25 Ω).',
+      '[ENCENDIDO] Secuencia escalonada: 1° Subir Breaker AC → 2° Seccionador DC.',
+      '[SYNC] Esperar conteo de sincronización del inversor (60–300 s) e inyección estable.',
+      '[ANTI-ISLA] Bajar Breaker AC en operación y confirmar corte inmediato (< 2 s).',
+    ];
+
+    function clampInt(val, min, max, fallback) {
+      const n = parseInt(val, 10);
+      return isNaN(n) ? fallback : Math.max(min, Math.min(max, n));
+    }
+    function clampNum(val, min, max, fallback) {
+      const n = parseFloat(val);
+      return isNaN(n) ? fallback : Math.max(min, Math.min(max, n));
+    }
+
+    // Technical engineering parameters ONLY (never personal/session metadata)
+    function createDefaultConfig() {
+      const p = PANEL_PRESETS.rs_640;
+      return {
+        unit: 'cm',
+        activePreset: '14p',
+        panels: 14,
+        rows: 1,
+        structType: 'multirow', // 'multirow' (default) | 'direct_rail'
+        clampMode: 'cross_yeti', // 'cross_yeti' (default) | 'cross_all'
+        tiltDeg: 15,
+        isCustomTilt: false,
+        legGeom: 'vertical', // 'vertical' (default) | 'k2_90'
+        baseHeightCm: 20,
+        panelModel: 'rs_640',
+        panelH: p.h,
+        panelW: p.w,
+        clampGapCm: 1.5,
+        endMarginCm: 4.0,
+        railLenCm: 470,
+        supportMode: 'practical',
+        legMat: 'rail',
+        targetSpanCm: 130,
+        framesManual: 11,
+        panelWatts: p.watts,
+        voc: p.voc,
+        isc: p.isc,
+        invType: 'central',
+        invBrand: 'Inversor Central String',
+        centralKw: 8,
+        acGrid: '220_bi',
+        vmaxDc: 600,
+        strings: 2,
+        microModel: '2500_4',
+        microQtyManual: null,
+        acGridMicro: '220_bi',
+        busbarA: 100,
+        mainBreakerA: 100,
+        checklist: CHECKLIST_ITEMS.map(() => false),
+        structDeltas: {},
+        elecDeltas: {},
+        extras: [],
+      };
+    }
+
+    function sanitizeConfig(raw) {
+      const def = createDefaultConfig();
+      if (!raw || typeof raw !== 'object') return def;
+      const out = Object.assign({}, def);
+      out.unit = raw.unit === 'in' ? 'in' : 'cm';
+      out.activePreset = typeof raw.activePreset === 'string' ? raw.activePreset : 'custom';
+      out.panels = clampInt(raw.panels, 1, 200, def.panels);
+      out.rows = clampInt(raw.rows, 1, 4, def.rows);
+      out.structType = raw.structType === 'direct_rail' ? 'direct_rail' : 'multirow';
+      out.clampMode = raw.clampMode === 'cross_all' ? 'cross_all' : 'cross_yeti';
+      out.tiltDeg = clampNum(raw.tiltDeg, 5, 45, def.tiltDeg);
+      out.isCustomTilt = Boolean(raw.isCustomTilt);
+      out.legGeom = raw.legGeom === 'k2_90' ? 'k2_90' : 'vertical';
+      out.baseHeightCm = clampNum(raw.baseHeightCm, 0, 300, def.baseHeightCm);
+      out.panelModel = typeof raw.panelModel === 'string' ? raw.panelModel : def.panelModel;
+      out.panelH = clampNum(raw.panelH, 50, 300, def.panelH);
+      out.panelW = clampNum(raw.panelW, 30, 200, def.panelW);
+      out.clampGapCm = clampNum(raw.clampGapCm, 0, 5, def.clampGapCm);
+      out.endMarginCm = clampNum(raw.endMarginCm, 0, 10, def.endMarginCm);
+      out.railLenCm = clampNum(raw.railLenCm, 150, 750, def.railLenCm);
+      out.supportMode = raw.supportMode === 'k2_72' ? 'k2_72' : 'practical';
+      out.legMat = raw.legMat === 'ptr' ? 'ptr' : 'rail';
+      out.targetSpanCm = clampNum(raw.targetSpanCm, 60, 200, def.targetSpanCm);
+      out.framesManual = (raw.framesManual === null || raw.framesManual === undefined) ? null : clampInt(raw.framesManual, 2, 40, 4);
+      out.panelWatts = clampInt(raw.panelWatts, 100, 900, def.panelWatts);
+      out.voc = clampNum(raw.voc, 15, 90, def.voc);
+      out.isc = clampNum(raw.isc, 3, 25, def.isc);
+      out.invType = raw.invType === 'micro' ? 'micro' : 'central';
+      out.invBrand = typeof raw.invBrand === 'string' ? raw.invBrand : def.invBrand;
+      out.centralKw = clampNum(raw.centralKw, 1, 100, def.centralKw);
+      out.acGrid = typeof raw.acGrid === 'string' ? raw.acGrid : def.acGrid;
+      out.vmaxDc = clampInt(raw.vmaxDc, 200, 1500, def.vmaxDc);
+      out.strings = clampInt(raw.strings, 1, 50, def.strings);
+      out.microModel = typeof raw.microModel === 'string' ? raw.microModel : def.microModel;
+      out.microQtyManual = (raw.microQtyManual === null || raw.microQtyManual === undefined) ? null : clampInt(raw.microQtyManual, 1, 100, 2);
+      out.acGridMicro = typeof raw.acGridMicro === 'string' ? raw.acGridMicro : def.acGridMicro;
+      out.busbarA = clampInt(raw.busbarA, 50, 800, def.busbarA);
+      out.mainBreakerA = clampInt(raw.mainBreakerA, 20, 600, def.mainBreakerA);
+      out.checklist = CHECKLIST_ITEMS.map((_, idx) => Boolean(Array.isArray(raw.checklist) ? raw.checklist[idx] : false));
+      out.structDeltas = (raw.structDeltas && typeof raw.structDeltas === 'object' && !Array.isArray(raw.structDeltas)) ? Object.assign({}, raw.structDeltas) : {};
+      out.elecDeltas = (raw.elecDeltas && typeof raw.elecDeltas === 'object' && !Array.isArray(raw.elecDeltas)) ? Object.assign({}, raw.elecDeltas) : {};
+      out.extras = Array.isArray(raw.extras)
+        ? raw.extras.filter((x) => x && typeof x.name === 'string').map((x) => ({ name: String(x.name).slice(0, 80), qty: clampInt(x.qty, 1, 999, 1) }))
+        : [];
+      return out;
+    }
+
+    let state = createDefaultConfig();
+
+    // Ephemeral runtime-only UI state (never saved to localStorage or JSON)
+    const ui = {
+      activeTab: 'mision',
+      radarTab: 'compass',
+      heading: 160,
+      beepOn: true,
+      compassLive: false,
+      wasLocked: false,
+      sessionRef: '',
+      presetsModalOpen: false,
+      deleteConfirmId: null,
+      factoryResetConfirm: false,
+      importJsonOpen: false,
+    };
+    let savedPresets = [];
+    let cache = null;
+    let toastTimer = null;
+    let saveFlashTimer = null;
+    let audioCtx = null;
+    let activeOrientHandler = null;
+    let activeOrientEvent = null;
+    let lastCopiedWaText = '';
+
+    // Finger-drag state for Radar Dial
+    const drag = { active: false, pointerId: null, lastAngle: 0 };
+
+    const byId = (id) => document.getElementById(id);
+    const setText = (id, txt) => { const el = byId(id); if (el) el.textContent = String(txt); };
+    const setHTML = (id, html) => { const el = byId(id); if (el) el.innerHTML = html; };
+    const setValIdle = (id, val) => {
+      const el = byId(id);
+      if (el && document.activeElement !== el) el.value = String(val);
+    };
+    function escHtml(str) {
+      return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    const toDisp = (cm, dec = 1) => Number((state.unit === 'in' ? cm / CM_PER_IN : cm).toFixed(dec));
+    const fromDisp = (val) => (state.unit === 'in' ? val * CM_PER_IN : val);
+    const fmtLen = (cm, dec = 1) => state.unit === 'in' ? `${(cm / CM_PER_IN).toFixed(dec)}"` : `${cm.toFixed(dec)} cm`;
+    const fmtShort = (cm) => state.unit === 'in' ? `${(cm / CM_PER_IN).toFixed(1)}"` : `${Math.round(cm)} cm`;
+    const fmtRailComm = (cm) => state.unit === 'in' ? `${(cm / CM_PER_IN).toFixed(1)}"` : `${(cm / 100).toFixed(2)} m`;
+
+    function flashAutoSave() {
+      const el = byId('autoSavePill');
+      if (!el) return;
+      el.classList.add('show');
+      clearTimeout(saveFlashTimer);
+      saveFlashTimer = setTimeout(() => el.classList.remove('show'), 1400);
+    }
+
+    function autoSaveState() {
+      try {
+        safeStorage.set(STORAGE_AUTOSAVE_KEY, JSON.stringify(sanitizeConfig(state)));
+        flashAutoSave();
+      } catch (e) {}
+    }
+
+    function loadAutoSavedState() {
+      try {
+        const raw = safeStorage.get(STORAGE_AUTOSAVE_KEY);
+        if (!raw) return false;
+        state = sanitizeConfig(JSON.parse(raw));
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function loadSavedPresetsList() {
+      try {
+        const raw = safeStorage.get(STORAGE_PRESETS_KEY);
+        if (!raw) { savedPresets = []; return; }
+        const arr = JSON.parse(raw);
+        savedPresets = Array.isArray(arr)
+          ? arr.filter((p) => p && typeof p.id === 'string' && typeof p.name === 'string' && p.data).map((p) => ({
+              id: p.id,
+              name: String(p.name).slice(0, 60),
+              note: typeof p.note === 'string' ? p.note.slice(0, 90) : '',
+              savedAt: typeof p.savedAt === 'string' ? p.savedAt : '',
+              data: sanitizeConfig(p.data),
+            }))
+          : [];
+      } catch (e) {
+        savedPresets = [];
+      }
+    }
+
+    function persistSavedPresets() {
+      try { safeStorage.set(STORAGE_PRESETS_KEY, JSON.stringify(savedPresets)); } catch (e) {}
+    }
+
+    function formatNowStamp() {
+      const d = new Date();
+      const pad = (n) => String(n).padStart(2, '0');
+      return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    function summarizeConfig(cfg) {
+      const bed = { 1: 'Sencilla', 2: 'Doble', 3: 'Triple', 4: 'Cuádruple' }[cfg.rows] || 'Doble';
+      const struct = cfg.structType === 'direct_rail' ? 'Riel Directo' : 'Multi-Row';
+      const leg = cfg.legGeom === 'vertical' ? 'Vertical' : 'Inclinado';
+      const inv = cfg.invType === 'micro' ? 'Micros' : `Inv ${cfg.centralKw}kW`;
+      return `${cfg.panels}P · ${bed} · ${struct} · ${cfg.tiltDeg}° · ${leg} · ${(cfg.railLenCm / 100).toFixed(2)}m · ${inv}`;
+    }
+
+    function showToast(msg) {
+      const box = byId('codecToast');
+      const txt = byId('codecToastMsg');
+      if (!box || !txt) return;
+      txt.textContent = msg;
+      box.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => box.classList.add('hidden'), 2600);
+    }
+
+    function playCodecBeep() {
+      if (!ui.beepOn) return;
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        if (!audioCtx) audioCtx = new AC();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(1046, audioCtx.currentTime);
+        osc.frequency.setValueAtTime(1318, audioCtx.currentTime + 0.08);
+        gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.22);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.23);
+      } catch (e) {}
+    }
+
+    // Safe App Update Button (clears Cache & SW without deleting localStorage/presets)
+    function handleUpdateApp() {
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+        showToast('SIN CONEXIÓN — MODO OFFLINE (DATOS SEGUROS)');
+        return;
+      }
+      showToast('[ ACTUALIZANDO APP — PRESETS SEGUROS... ]');
+      const tasks = [];
+      try {
+        if (typeof caches !== 'undefined' && caches.keys) {
+          tasks.push(caches.keys().then((keys) => Promise.all(keys.map((k) => caches.delete(k)))).catch(() => {}));
+        }
+        if ('serviceWorker' in navigator && navigator.serviceWorker.getRegistrations) {
+          tasks.push(
+            navigator.serviceWorker.getRegistrations().then((regs) =>
+              Promise.all(regs.map((r) => r.unregister().catch(() => {})))
+            ).catch(() => {})
+          );
+        }
+      } catch (e) {}
+
+      Promise.all(tasks).finally(() => {
+        try {
+          const base = window.location.href.split('?')[0].split('#')[0];
+          window.location.replace(`${base}?v=${Date.now()}`);
+        } catch (e) {
+          window.location.reload();
+        }
+      });
+    }
+
+    function packBars1D(pieces, barLen) {
+      const sorted = pieces.slice().sort((a, b) => b.len - a.len);
+      const bins = [];
+      for (const p of sorted) {
+        const len = Math.min(p.len, barLen);
+        let placed = false;
+        for (const bin of bins) {
+          const need = bin.items.length > 0 ? len + SAW_KERF_CM : len;
+          if (bin.rem >= need - 0.01) {
+            bin.items.push({ len, type: p.type, lbl: p.lbl });
+            bin.used += need;
+            bin.rem = Math.max(0, barLen - bin.used);
+            placed = true;
+            break;
+          }
+        }
+        if (!placed) {
+          bins.push({
+            items: [{ len, type: p.type, lbl: p.lbl }],
+            used: len,
+            rem: Math.max(0, barLen - len),
+          });
+        }
+      }
+      const totalBars = bins.length;
+      const totalStock = totalBars * barLen;
+      const totalUsed = bins.reduce((acc, b) => acc + b.used, 0);
+      const wastePct = totalStock > 0 ? ((totalStock - totalUsed) / totalStock) * 100 : 0;
+
+      const groupsMap = new Map();
+      for (const b of bins) {
+        const sig = b.items.map((it) => `${it.type}:${it.len.toFixed(1)}`).join('|');
+        if (groupsMap.has(sig)) groupsMap.get(sig).count += 1;
+        else groupsMap.set(sig, { count: 1, items: b.items, rem: b.rem, used: b.used });
+      }
+      return { totalBars, wastePct, groups: Array.from(groupsMap.values()) };
+    }
+
+    function calcAcCurrent(kw, grid) {
+      if (grid === '127_mono') return (kw * 1000) / 127;
+      if (grid === '220_tri') return (kw * 1000) / (220 * Math.sqrt(3));
+      if (grid === '480_tri') return (kw * 1000) / (480 * Math.sqrt(3));
+      return (kw * 1000) / 220;
+    }
+
+    function pickBreaker(iAc, isDefault8p) {
+      if (isDefault8p) return 40;
+      const req = iAc * 1.25;
+      const std = [15, 20, 25, 30, 40, 50, 60, 70, 80, 100, 125, 150, 200];
+      return std.find((a) => a >= req) || Math.ceil(req / 10) * 10;
+    }
+
+    function computeAll(s) {
+      const N = Math.max(1, Math.min(200, Math.round(s.panels)));
+      const activeRows = Math.min(s.rows, N);
+      const basePerRow = Math.floor(N / activeRows);
+      const rem = N % activeRows;
+      const rowCounts = [];
+      for (let r = 0; r < activeRows; r++) rowCounts.push(basePerRow + (r < rem ? 1 : 0));
+      const maxCols = Math.max(...rowCounts);
+
+      const isDirectRail = s.structType === 'direct_rail';
+      const tilt = Math.max(5, Math.min(45, s.tiltDeg));
+      const rad = (tilt * Math.PI) / 180;
+      const pW = Math.max(30, s.panelW);
+      const pH = Math.max(50, s.panelH);
+      const rowGap = 2.0;
+      const clampGap = Math.max(0, Math.min(5, s.clampGapCm));
+      const endMargin = Math.max(0, Math.min(10, s.endMarginCm));
+      const railLen = Math.max(150, s.railLenCm);
+
+      // Horizontal E-O Rails: Exact 'RIEL SOLO' vs 'RIEL + CACHO QUE FALTA'
+      const numHorizRails = activeRows * 2;
+      const horizRailLenCm = maxCols * pW + Math.max(0, maxCols - 1) * clampGap + 2 * endMargin;
+      let splicesPerHoriz = 0, fullRailsPerEO = 0, cachoEO = 0, leftoverEO = 0;
+      let modeEO = 'RIEL SOLO (0 EXT.)';
+      if (horizRailLenCm <= railLen + 0.05) {
+        splicesPerHoriz = 0;
+        leftoverEO = Math.max(0, railLen - horizRailLenCm);
+        modeEO = 'RIEL SOLO (0 EXT.)';
+      } else {
+        fullRailsPerEO = Math.floor(horizRailLenCm / railLen);
+        const remEO = horizRailLenCm - fullRailsPerEO * railLen;
+        if (remEO <= 0.15) {
+          splicesPerHoriz = Math.max(0, fullRailsPerEO - 1);
+          cachoEO = 0;
+        } else {
+          splicesPerHoriz = fullRailsPerEO;
+          cachoEO = remEO;
+        }
+        modeEO = 'RIEL + CACHO QUE FALTA';
+      }
+      const totalHorizSplices = splicesPerHoriz * numHorizRails;
+
+      // N-S Frames & Lateral Span
+      const latOverhang = Math.min(35, Math.max(15, pW * 0.26));
+      const autoFrames = Math.max(2, Math.ceil((horizRailLenCm - 2 * latOverhang) / Math.max(60, s.targetSpanCm)) + 1);
+      const numFrames = s.framesManual !== null ? Math.max(2, Math.min(40, s.framesManual)) : autoFrames;
+      const lateralSpanCm = (horizRailLenCm - 2 * latOverhang) / Math.max(1, numFrames - 1);
+      const overhangExceeds = latOverhang > lateralSpanCm / 3;
+
+      // Sloped N-S Rail (A) — omitted in direct_rail mode
+      const totalSlopePanelCm = activeRows * pH + Math.max(0, activeRows - 1) * rowGap;
+      const frontRearTrim = pH * 0.36;
+      const railALenCm = Math.max(100, totalSlopePanelCm - frontRearTrim);
+      let splicesPerBeam = 0, fullRailsPerNS = 0, cachoNS = 0;
+      if (!isDirectRail && railALenCm > railLen + 0.05) {
+        fullRailsPerNS = Math.floor(railALenCm / railLen);
+        const remNS = railALenCm - fullRailsPerNS * railLen;
+        if (remNS <= 0.15) {
+          splicesPerBeam = Math.max(0, fullRailsPerNS - 1);
+        } else {
+          splicesPerBeam = fullRailsPerNS;
+          cachoNS = remNS;
+        }
+      }
+      const totalBeamSplices = isDirectRail ? 0 : splicesPerBeam * numFrames;
+      const totalSplices = totalHorizSplices + totalBeamSplices;
+
+      // Supports per N-S frame
+      let supportsPerFrame = activeRows + 1;
+      if (isDirectRail) {
+        supportsPerFrame = numHorizRails;
+      } else if (s.supportMode === 'k2_72' && activeRows >= 2) {
+        supportsPerFrame = activeRows + 2;
+      }
+      const rearLegsPerFrame = Math.max(1, supportsPerFrame - 1);
+
+      // Legs geometry
+      const legs = [];
+      const baseH = Math.max(0, s.baseHeightCm);
+      if (s.legGeom === 'vertical') {
+        if (baseH > 20) {
+          legs.push({ label: 'P1 (Frente Vertical)', d: 0, cutLen: baseH, anchorC: 0, isFront: true });
+        }
+        for (let i = 1; i <= rearLegsPerFrame; i++) {
+          const d = (railALenCm / rearLegsPerFrame) * i;
+          legs.push({ label: `B${i} (Vertical 90° Techo)`, d, cutLen: baseH + d * Math.sin(rad), anchorC: d * Math.cos(rad), isFront: false });
+        }
+      } else {
+        const extraElev = Math.max(0, baseH - 20);
+        const extraSlopeBase = extraElev > 0 ? extraElev / Math.cos(rad) : 0;
+        if (extraElev > 0) {
+          legs.push({ label: 'P1 (Frente Elevado)', d: 0, cutLen: extraSlopeBase, anchorC: 0, isFront: true });
+        }
+        for (let i = 1; i <= rearLegsPerFrame; i++) {
+          const d = (railALenCm / rearLegsPerFrame) * i;
+          legs.push({ label: `B${i} (Inclinada 90° Riel)`, d, cutLen: extraSlopeBase + d * Math.tan(rad), anchorC: d / Math.cos(rad), isFront: false });
+        }
+      }
+
+      const maxRearLegCm = legs.length > 0 ? legs[legs.length - 1].cutLen : baseH;
+      const projectedDepthCm = totalSlopePanelCm * Math.cos(rad);
+
+      const hasBraces = activeRows >= 2;
+      const braceCount = hasBraces ? 2 : 0;
+      const braceLenCm = hasBraces ? Math.hypot(lateralSpanCm, maxRearLegCm) : 0;
+
+      const lFoot = numFrames * supportsPerFrame;
+      const taquetes = lFoot;
+      const climberSet = isDirectRail ? 0 : (numHorizRails * numFrames);
+      const crossClamps = (N + activeRows) * 2;
+      const endClamps = activeRows * 4;
+      const midClamps = Math.max(0, crossClamps - endClamps);
+      const tiltConnectors = isDirectRail
+        ? (numHorizRails * numFrames)
+        : (numFrames * rearLegsPerFrame + braceCount);
+      const groundLugs = activeRows;
+      const endCaps = numHorizRails * 2;
+
+      // 1D Optimizer Pieces
+      const pieces = [];
+      for (let i = 0; i < numHorizRails; i++) {
+        if (splicesPerHoriz === 0) {
+          pieces.push({ len: horizRailLenCm, type: 'horiz', lbl: 'E-O' });
+        } else {
+          for (let f = 0; f < fullRailsPerEO; f++) pieces.push({ len: railLen, type: 'horiz', lbl: 'E-O Full' });
+          if (cachoEO > 0.15) pieces.push({ len: cachoEO, type: 'horiz', lbl: 'Cacho E-O' });
+        }
+      }
+      // Only include sloped N-S rails in Multi-Row mode
+      if (!isDirectRail) {
+        for (let f = 0; f < numFrames; f++) {
+          if (splicesPerBeam === 0) {
+            pieces.push({ len: railALenCm, type: 'beam', lbl: 'Larg. N-S' });
+          } else {
+            for (let k = 0; k < fullRailsPerNS; k++) pieces.push({ len: railLen, type: 'beam', lbl: 'N-S Full' });
+            if (cachoNS > 0.15) pieces.push({ len: cachoNS, type: 'beam', lbl: 'Cacho N-S' });
+          }
+        }
+      }
+      let ptrTotalCm = 0;
+      for (const leg of legs) {
+        if (s.legMat === 'rail') {
+          for (let f = 0; f < numFrames; f++) pieces.push({ len: leg.cutLen, type: 'post', lbl: leg.label.split(' ')[0] });
+        } else {
+          ptrTotalCm += leg.cutLen * numFrames;
+        }
+      }
+      if (hasBraces && s.legMat === 'rail') {
+        for (let b = 0; b < braceCount; b++) pieces.push({ len: Math.min(braceLenCm, railLen), type: 'brace', lbl: 'Diag' });
+      } else if (hasBraces) {
+        ptrTotalCm += braceLenCm * braceCount;
+      }
+
+      const binPlan = packBars1D(pieces, railLen);
+      const ptrBars6m = ptrTotalCm > 0 ? Math.ceil(ptrTotalCm / 600) : 0;
+
+      // Electrical & NOM-001-SEDE
+      const totalKwp = (N * s.panelWatts) / 1000;
+      const invSizes = [3, 5, 6, 8, 10, 12, 15, 20, 25, 30, 40, 50];
+      const sugCentralKw = invSizes.find((k) => k >= totalKwp / 1.15) || 50;
+      const iAcCentral = calcAcCurrent(s.centralKw, s.acGrid);
+      const dcAcCentral = s.centralKw > 0 ? totalKwp / s.centralKw : 0;
+      const isDef8p = N === 8 && s.strings === 2 && s.centralKw === 5 && s.invType === 'central';
+      const breakerCentralA = pickBreaker(iAcCentral, isDef8p);
+
+      const safeStrings = Math.max(1, Math.min(N, Math.round(s.strings)));
+      const basePerStr = Math.floor(N / safeStrings);
+      const remStr = N % safeStrings;
+      const maxPerString = basePerStr + (remStr > 0 ? 1 : 0);
+      const voc25 = maxPerString * s.voc;
+      const vocCold = voc25 * 1.098; // -10°C (-0.28%/°C)
+      const coldPct = s.vmaxDc > 0 ? (vocCold / s.vmaxDc) * 100 : 0;
+      const coldDanger = vocCold > s.vmaxDc;
+
+      const fuseRecA = [15, 20, 25, 30].find((f) => f >= s.isc * 1.56) || 30;
+      const fuseRequiredByNom = safeStrings >= 3;
+      const dcCableAwg = s.isc > 16 ? 'Cal. 10 (6 mm²) Solar PV' : 'Cal. 10–12 Solar PV';
+      const fuseHolders = safeStrings * 2;
+      const fusesDcQty = safeStrings * 2;
+      const dcBoxSpaces = [4, 6, 8, 12].find((sp) => sp >= safeStrings * 2 + 2) || 12;
+      const zipTies = Math.max(1, Math.ceil(N / 8));
+      const acCableAwg = breakerCentralA <= 20 ? 'Cal. 12' : breakerCentralA <= 30 ? 'Cal. 10' : breakerCentralA <= 50 ? 'Cal. 8' : breakerCentralA <= 70 ? 'Cal. 6' : 'Cal. 4';
+
+      // Cable lengths (editable in BOM)
+      const dcRedM = s.invType === 'micro' ? 10 : safeStrings * 15;
+      const dcBlackM = s.invType === 'micro' ? 10 : safeStrings * 15;
+      const groundGreenM = Math.max(15, Math.ceil((horizRailLenCm / 100) * activeRows + 10));
+
+      // Microinverters
+      let microW = 2500, panelsPerMicro = 4;
+      if (s.microModel === '2000_4') { microW = 2000; panelsPerMicro = 4; }
+      else if (s.microModel === '1200_2') { microW = 1200; panelsPerMicro = 2; }
+      const autoMicroQty = Math.max(1, Math.ceil(N / panelsPerMicro));
+      const microQty = s.microQtyManual !== null ? Math.max(1, s.microQtyManual) : autoMicroQty;
+      const totalMicroKw = (microQty * microW) / 1000;
+      const dcAcMicro = totalMicroKw > 0 ? totalKwp / totalMicroKw : 0;
+      const iAcMicro = calcAcCurrent(totalMicroKw, s.acGridMicro);
+      const breakerMicroA = pickBreaker(iAcMicro, false);
+      const crMicroKits = (hasBraces ? 4 : 0) + (s.invType === 'micro' ? microQty : 0);
+
+      // 120% Busbar Rule
+      const activeBreakerA = s.invType === 'micro' ? breakerMicroA : breakerCentralA;
+      const busbarLimit120 = Math.round(s.busbarA * 1.2);
+      const maxSolarBreakerA = Math.max(0, busbarLimit120 - s.mainBreakerA);
+      const busbarOk = activeBreakerA <= maxSolarBreakerA;
+
+      const presetInfo = PANEL_PRESETS[s.panelModel] || { j: pH * 0.22, k: pH * 0.26 };
+
+      return {
+        N, activeRows, rowCounts, maxCols, isDirectRail, tilt, pW, pH, railLen, clampGap, endMargin,
+        numHorizRails, horizRailLenCm, splicesPerHoriz, fullRailsPerEO, cachoEO, leftoverEO, modeEO, totalHorizSplices,
+        latOverhang, numFrames, lateralSpanCm, overhangExceeds,
+        railALenCm, splicesPerBeam, fullRailsPerNS, cachoNS, totalBeamSplices, totalSplices,
+        supportsPerFrame, rearLegsPerFrame, legs, maxRearLegCm, projectedDepthCm,
+        hasBraces, braceCount, braceLenCm,
+        lFoot, taquetes, climberSet, crossClamps, endClamps, midClamps, tiltConnectors, groundLugs, endCaps, crMicroKits,
+        binPlan, ptrBars6m,
+        totalKwp, sugCentralKw, iAcCentral, dcAcCentral, breakerCentralA,
+        safeStrings, basePerStr, remStr, maxPerString, voc25, vocCold, coldPct, coldDanger,
+        fuseRecA, fuseRequiredByNom, dcCableAwg, fuseHolders, fusesDcQty, dcBoxSpaces, zipTies, acCableAwg,
+        dcRedM, dcBlackM, groundGreenM,
+        microW, panelsPerMicro, autoMicroQty, microQty, totalMicroKw, dcAcMicro, iAcMicro, breakerMicroA,
+        activeBreakerA, busbarLimit120, maxSolarBreakerA, busbarOk,
+        jkMin: presetInfo.j, jkMax: presetInfo.k,
+      };
+    }
+
+    function renderHeader(c) {
+      const bedShort = { 1: 'SENC', 2: 'DOBLE', 3: 'TRIPLE', 4: 'CUÁD' };
+      setText('hudLiveBadge', `${c.N}P | ${bedShort[state.rows]} | ${c.tilt}°`);
+      setText('btnOpenPresets', `★ PRESETS (${savedPresets.length})`);
+      document.querySelectorAll('.unit-btn').forEach((b) => b.classList.toggle('active', b.dataset.unit === state.unit));
+      document.querySelectorAll('.unit-label').forEach((el) => { el.textContent = state.unit === 'in' ? 'in' : 'cm'; });
+      const b14 = byId('btnPreset14p');
+      const b16 = byId('btnPreset16p');
+      if (b14) b14.classList.toggle('active-preset', state.activePreset === '14p');
+      if (b16) b16.classList.toggle('active-preset', state.activePreset === '16p');
+    }
+
+    function renderPresetsModal() {
+      const modal = byId('presetsModal');
+      if (!modal) return;
+      modal.classList.toggle('hidden', !ui.presetsModalOpen);
+      if (!ui.presetsModalOpen) return;
+
+      setText('lblPresetCurrentSnap', summarizeConfig(state));
+      setText('lblSavedCount', `${savedPresets.length} ${savedPresets.length === 1 ? 'guardado' : 'guardados'}`);
+      const impWrap = byId('importJsonWrap');
+      if (impWrap) impWrap.classList.toggle('hidden', !ui.importJsonOpen);
+
+      if (savedPresets.length === 0) {
+        setHTML('savedPresetsList', `<div class="cut-row" style="justify-content:center;color:var(--muted);font-size:11px;">Aún no tienes plantillas guardadas. Guarda la configuración actual arriba.</div>`);
+      } else {
+        setHTML('savedPresetsList', savedPresets.map((p) => {
+          const isDel = ui.deleteConfirmId === p.id;
+          const actionsHtml = isDel
+            ? `<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;background:rgba(224,82,82,0.14);border:1px solid var(--red);border-radius:5px;padding:6px 8px;">
+                 <span class="mono c-red" style="font-size:11px;font-weight:700;">¿BORRAR?</span>
+                 <div style="display:flex;gap:6px;">
+                   <button type="button" data-action="confirm-del-preset" data-id="${escHtml(p.id)}" class="tac-btn danger-solid" style="min-height:34px;padding:4px 12px;font-size:11px;">SÍ</button>
+                   <button type="button" data-action="cancel-del-preset" class="tac-btn" style="min-height:34px;padding:4px 12px;font-size:11px;">NO</button>
+                 </div>
+               </div>`
+            : `<div class="preset-actions">
+                 <button type="button" data-action="load-custom-preset" data-id="${escHtml(p.id)}" class="tac-btn active">CARGAR</button>
+                 <button type="button" data-action="update-custom-preset" data-id="${escHtml(p.id)}" class="tac-btn active-amber">ACTUALIZAR</button>
+                 <button type="button" data-action="ask-del-preset" data-id="${escHtml(p.id)}" class="tac-btn danger">BORRAR</button>
+               </div>`;
+          return `
+            <div class="preset-card">
+              <div class="preset-card-hdr">
+                <div class="preset-name">${escHtml(p.name)}</div>
+                <div class="preset-date">${escHtml(p.savedAt)}</div>
+              </div>
+              <div class="preset-specs">${escHtml(summarizeConfig(p.data))}</div>
+              ${p.note ? `<div class="preset-note">${escHtml(p.note)}</div>` : ''}
+              ${actionsHtml}
+            </div>
+          `;
+        }).join(''));
+      }
+
+      if (ui.factoryResetConfirm) {
+        setHTML('factoryResetArea', `
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;background:rgba(224,82,82,0.14);border:1px solid var(--red);border-radius:6px;padding:8px 10px;">
+            <span class="mono c-red" style="font-size:11px;font-weight:700;">¿RESTABLECER FÁBRICA (14P)?</span>
+            <div style="display:flex;gap:6px;">
+              <button type="button" data-action="confirm-factory-reset" class="tac-btn danger-solid" style="min-height:36px;padding:4px 12px;font-size:11px;">SÍ</button>
+              <button type="button" data-action="cancel-factory-reset" class="tac-btn" style="min-height:36px;padding:4px 12px;font-size:11px;">NO</button>
+            </div>
+          </div>
+        `);
+      } else {
+        setHTML('factoryResetArea', `<button type="button" data-action="ask-factory-reset" class="tac-btn danger w-full">↺ RESTABLECER FÁBRICA (BORRAR AUTO-GUARDADO)</button>`);
+      }
+    }
+
+    function buildRailFitHTML(c) {
+      if (c.splicesPerHoriz === 0) {
+        const usedPct = Math.min(100, Math.max(15, (c.horizRailLenCm / c.railLen) * 100));
+        const leftPct = Math.max(0, 100 - usedPct);
+        return `
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:11px;" class="mono">
+            <strong class="c-green">✓ RIEL SOLO — 0 Extensiones</strong>
+            <span class="c-cyan">${fmtLen(c.horizRailLenCm, 1)} / ${fmtLen(c.railLen, 0)}</span>
+          </div>
+          <div class="rail-fit-track">
+            <div class="rf-seg rf-solo" style="width:${usedPct.toFixed(1)}%;">RIEL SOLO (${fmtLen(c.horizRailLenCm, 1)})</div>
+            ${leftPct > 3 ? `<div class="rf-seg rf-leftover" style="width:${leftPct.toFixed(1)}%;">+${fmtShort(c.leftoverEO)}</div>` : ''}
+          </div>
+          <div class="mono" style="font-size:10px;color:var(--muted);">
+            Sobran <strong class="c-green">${fmtLen(c.leftoverEO, 1)}</strong> por línea · <strong class="c-green">0 Coples/Extensiones E-O</strong> (${c.maxCols} paneles + abrazaderas + puntas).
+          </div>
+        `;
+      }
+      const totalSpan = c.horizRailLenCm;
+      const fullPct = Math.max(30, ((c.fullRailsPerEO * c.railLen) / totalSpan) * 100);
+      const cachoPct = c.cachoEO > 0.15 ? Math.max(14, 100 - fullPct) : 0;
+      const fullLabel = c.fullRailsPerEO > 1
+        ? `${c.fullRailsPerEO}× RIEL (${fmtShort(c.railLen)})`
+        : `RIEL COMPLETO (${fmtShort(c.railLen)})`;
+      return `
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:11px;" class="mono">
+          <strong class="c-amber">⚡ RIEL + CACHO QUE FALTA</strong>
+          <span class="c-amber">${fmtLen(c.horizRailLenCm, 1)} &gt; ${fmtLen(c.railLen, 0)}</span>
+        </div>
+        <div class="rail-fit-track">
+          <div class="rf-seg rf-full" style="width:${(cachoPct > 0 ? 100 - cachoPct : 100).toFixed(1)}%;">${fullLabel}</div>
+          <div class="rf-seg rf-ext">EXT</div>
+          ${cachoPct > 0 ? `<div class="rf-seg rf-cacho" style="width:${cachoPct.toFixed(1)}%;">+${fmtLen(c.cachoEO, 1)}</div>` : ''}
+        </div>
+        <div class="mono" style="font-size:10px;color:var(--amber);">
+          ${c.splicesPerHoriz} Cople × ${c.numHorizRails} líneas = <strong>${c.totalHorizSplices} Coples/Extensiones E-O</strong>${c.cachoEO > 0.15 ? ` · Cacho faltante: <strong>${fmtLen(c.cachoEO, 1)}</strong>` : ''}
+        </div>
+      `;
+    }
+
+    function renderTab1(c) {
+      setValIdle('inputPanelCount', c.N);
+      const uniqueRows = new Set(c.rowCounts);
+      setText('lblGridLayout', uniqueRows.size === 1
+        ? `${c.activeRows} ${c.activeRows === 1 ? 'fila' : 'filas'} × ${c.rowCounts[0]} paneles`
+        : `${c.activeRows} filas: ${c.rowCounts.join(' + ')} paneles`);
+
+      document.querySelectorAll('.panel-chip').forEach((b) => {
+        b.classList.toggle('active', parseInt(b.dataset.val, 10) === c.N);
+      });
+
+      document.querySelectorAll('.bed-card').forEach((card) => {
+        const isAct = parseInt(card.dataset.bed, 10) === state.rows;
+        card.classList.toggle('active', isAct);
+        const tag = card.querySelector('.tac-tag');
+        if (tag) tag.classList.toggle('hidden', !isAct);
+      });
+
+      // Struct Type selector (Tab 01)
+      document.querySelectorAll('.struct-type-card').forEach((card) => {
+        const isAct = card.dataset.struct === state.structType;
+        card.classList.toggle('active', isAct);
+        const tag = card.querySelector('.tac-tag');
+        if (tag) tag.classList.toggle('hidden', !isAct);
+      });
+      setText('lblStructTypeShort', state.structType === 'direct_rail' ? 'RIEL DIRECTO (SIN CLIMBERS)' : 'PARRILLA MULTI-ROW');
+
+      // Clamp Mode selector (Tab 01)
+      document.querySelectorAll('.clamp-mode-card').forEach((card) => {
+        const isAct = card.dataset.mode === state.clampMode;
+        card.classList.toggle('active', isAct);
+        const tag = card.querySelector('.tac-tag');
+        if (tag) tag.classList.toggle('hidden', !isAct);
+      });
+      setText('lblClampModeShort', state.clampMode === 'cross_all' ? 'CROSS EN TODO' : 'CROSS + YETI');
+
+      document.querySelectorAll('.tilt-card').forEach((card) => {
+        const t = card.dataset.tilt;
+        const isAct = state.isCustomTilt ? t === 'custom' : parseFloat(t) === state.tiltDeg;
+        card.classList.toggle('active', isAct);
+        const tag = card.querySelector('.tac-tag');
+        if (tag) tag.classList.toggle('hidden', !isAct);
+      });
+
+      const cw = byId('customTiltWrap');
+      if (cw) cw.classList.toggle('hidden', !state.isCustomTilt);
+      setValIdle('inputCustomTilt', state.tiltDeg);
+      const tn = byId('tiltNotice');
+      if (tn) tn.classList.toggle('hidden', c.tilt <= 25);
+
+      document.querySelectorAll('.leg-geom-card').forEach((card) => {
+        const isAct = card.dataset.geom === state.legGeom;
+        card.classList.toggle('active', isAct);
+        const tag = card.querySelector('.tac-tag');
+        if (tag) tag.classList.toggle('hidden', !isAct);
+      });
+      setText('lblLegModeShort', state.legGeom === 'vertical' ? '90° AL TECHO' : '90° AL RIEL K2');
+      setText('legGeomExplain', state.legGeom === 'vertical'
+        ? 'Postes a plomo vertical (H = Base + d·sen θ). Anclaje en techo C = d·cos θ.'
+        : 'Patas perpendiculares 90° al riel N-S (B = d·tan θ). Anclaje en techo C = d/cos θ.');
+
+      setText('lblElevReadout', `Pata Baja: ${fmtShort(state.baseHeightCm)} · Pata Alta: ${fmtShort(c.maxRearLegCm)}`);
+      const elevLabels = { 20: 'Estándar 20 cm', 70: '+0.5 m', 120: '+1.0 m', 170: '+1.5 m' };
+      document.querySelectorAll('.elev-btn').forEach((b) => {
+        const cm = parseFloat(b.dataset.cm);
+        b.classList.toggle('active', Math.abs(state.baseHeightCm - cm) < 0.6);
+        b.textContent = state.unit === 'in' ? fmtShort(cm) : (elevLabels[cm] || fmtShort(cm));
+      });
+      setValIdle('inputBaseHeight', toDisp(state.baseHeightCm, state.unit === 'in' ? 1 : 0));
+      const ea = byId('elevAlert');
+      if (ea) ea.classList.toggle('hidden', state.baseHeightCm <= 40);
+
+      // Quick Rail Selector
+      setText('lblRailFitMode', c.modeEO);
+      document.querySelectorAll('.rail-quick-btn').forEach((b) => {
+        const cm = parseFloat(b.dataset.cm);
+        b.classList.toggle('active', Math.abs(state.railLenCm - cm) < 0.6);
+        b.textContent = fmtRailComm(cm);
+      });
+      setValIdle('inputRailLenQuick', toDisp(state.railLenCm, state.unit === 'in' ? 1 : 0));
+      const vizM = byId('railFitVizMision');
+      if (vizM) {
+        vizM.classList.toggle('ok', c.splicesPerHoriz === 0);
+        vizM.classList.toggle('ext', c.splicesPerHoriz > 0);
+        vizM.innerHTML = buildRailFitHTML(c);
+      }
+
+      // Accordion inputs
+      setValIdle('selectPanelModel', state.panelModel);
+      setValIdle('inputPanelH', toDisp(state.panelH, 1));
+      setValIdle('inputPanelW', toDisp(state.panelW, 1));
+      setValIdle('inputClampGap', toDisp(state.clampGapCm, 1));
+      setValIdle('inputEndMargin', toDisp(state.endMarginCm, 1));
+      const rp = byId('selectRailPreset');
+      if (rp && document.activeElement !== rp) {
+        const known = ['422', '427', '460', '470', '480'];
+        const strLen = String(Math.round(state.railLenCm));
+        rp.value = known.includes(strLen) ? strLen : 'custom';
+      }
+      setValIdle('inputRailLen', toDisp(state.railLenCm, 1));
+      setValIdle('selectSupportMode', state.supportMode);
+      setValIdle('selectLegMat', state.legMat);
+
+      // KPIs (100% clean, no catalog codes)
+      setText('kpiRailLen', fmtRailComm(c.railLen));
+      setText('kpiTotalRails', c.binPlan.totalBars);
+      setText('kpiRailSub', `Aprovechamiento: ${(100 - c.binPlan.wastePct).toFixed(0)}% · Merma: ${c.binPlan.wastePct.toFixed(0)}%`);
+      setText('kpiSplices', c.totalSplices);
+      setText('kpiSplicesSub', c.totalSplices === 0 ? 'RIEL SOLO (0 empalmes)' : `${c.totalHorizSplices} E-O + ${c.totalBeamSplices} N-S`);
+      setText('kpiCrossClamps', c.crossClamps);
+      setText('kpiCrossSub', state.clampMode === 'cross_yeti'
+        ? `${c.midClamps} Cross (Intermedias) + ${c.endClamps} Yeti (Finales)`
+        : `${c.crossClamps} Cross Clamp en todo (${c.midClamps} int + ${c.endClamps} fin)`);
+      setText('kpiClimbers', c.climberSet);
+      setText('kpiClimberSub', c.isDirectRail
+        ? 'Riel Directo: 0 Climbers (sin largueros N-S)'
+        : `${c.numHorizRails} rieles E-O × ${c.numFrames} marcos`);
+      setText('kpiLFoot', c.lFoot);
+      setText('kpiLFootSub', c.isDirectRail
+        ? `${c.numHorizRails} rieles E-O × ${c.numFrames} apoyos directos`
+        : `${c.numFrames} marcos × ${c.supportsPerFrame} apoyos`);
+      setText('kpiTilts', c.tiltConnectors);
+      setText('kpiGLug', c.groundLugs);
+    }
+
+    function renderTab2(c) {
+      setText('badgeCutLegMode', state.legGeom === 'vertical' ? 'PATAS VERTICALES' : 'PATAS INCLINADAS K2');
+      document.querySelectorAll('.struct-type-mini').forEach((b) => b.classList.toggle('active', b.dataset.struct === state.structType));
+      document.querySelectorAll('.leg-geom-mini').forEach((b) => b.classList.toggle('active', b.dataset.geom === state.legGeom));
+      document.querySelectorAll('.leg-mat-btn').forEach((b) => b.classList.toggle('active', b.dataset.mat === state.legMat));
+
+      setText('lblTargetSpan', fmtShort(state.targetSpanCm));
+      setValIdle('sliderSpan', state.targetSpanCm);
+      document.querySelectorAll('.span-btn').forEach((b) => {
+        const cm = parseFloat(b.dataset.cm);
+        b.classList.toggle('active', Math.abs(state.targetSpanCm - cm) < 1);
+        b.textContent = fmtShort(cm);
+      });
+
+      setText('lblFramesCount', c.numFrames);
+      const bAuto = byId('btnFramesAuto');
+      if (bAuto) bAuto.classList.toggle('active', state.framesManual === null);
+
+      setText('lblActualSpan', fmtLen(c.lateralSpanCm, 1));
+      setText('lblOverhang', `Voladizo: ${fmtLen(c.latOverhang, 1)}`);
+      setText('lblBedDims', `${fmtShort(c.horizRailLenCm)} × ${fmtShort(c.projectedDepthCm)}`);
+      setText('lblDepthSpan', c.isDirectRail ? 'Sin largueros N-S (Riel Directo)' : `Larguero N-S: ${fmtLen(c.railALenCm, 1)}`);
+      setText('lblJKZone', `${fmtShort(c.jkMin)}–${fmtShort(c.jkMax)}`);
+
+      const oa = byId('overhangAlert');
+      if (oa) {
+        oa.classList.toggle('hidden', !c.overhangExceeds);
+        if (c.overhangExceeds) {
+          oa.innerHTML = `⚠ VOLADIZO EXCEDE 1/3 DEL CLARO: Voladizo actual (${fmtLen(c.latOverhang, 1)}) &gt; 1/3 de ${fmtLen(c.lateralSpanCm, 1)}. Agrega 1 marco de apoyo.`;
+        }
+      }
+
+      const vizC = byId('railFitVizCortes');
+      if (vizC) {
+        vizC.classList.toggle('ok', c.splicesPerHoriz === 0);
+        vizC.classList.toggle('ext', c.splicesPerHoriz > 0);
+        vizC.innerHTML = buildRailFitHTML(c);
+      }
+
+      const cutRows = [];
+      if (c.splicesPerHoriz === 0) {
+        cutRows.push({
+          title: 'Rieles Horizontales E-O (Riel Solo · 0 Ext.)',
+          detail: `Sobran ${fmtLen(c.leftoverEO, 1)} por riel · Sin empalme`,
+          val: `${c.numHorizRails} × ${fmtLen(c.horizRailLenCm, 1)}`,
+          cls: 'c-green',
+        });
+      } else {
+        cutRows.push({
+          title: 'Rieles Horizontales E-O (Tramos Completos)',
+          detail: `${c.splicesPerHoriz} cople(s) por línea (${c.totalHorizSplices} total)`,
+          val: `${c.numHorizRails * c.fullRailsPerEO} × ${fmtLen(c.railLen, 1)}`,
+          cls: 'c-cyan',
+        });
+        if (c.cachoEO > 0.15) {
+          cutRows.push({
+            title: 'Cacho que falta (Extensión E-O)',
+            detail: 'Se cortan de sobrantes en el optimizador',
+            val: `${c.numHorizRails} × ${fmtLen(c.cachoEO, 1)}`,
+            cls: 'c-amber',
+          });
+        }
+      }
+
+      // Omit N-S sloped beams completely in Riel Directo mode
+      if (!c.isDirectRail) {
+        if (c.splicesPerBeam === 0) {
+          cutRows.push({
+            title: 'Largueros Inclinados N-S',
+            detail: `${c.numFrames} marcos @ ${c.tilt}°`,
+            val: `${c.numFrames} × ${fmtLen(c.railALenCm, 1)}`,
+            cls: 'c-amber',
+          });
+        } else {
+          cutRows.push({
+            title: 'Largueros Inclinados N-S (Tramos Completos)',
+            detail: `${c.splicesPerBeam} cople(s) por marco (${c.totalBeamSplices} total)`,
+            val: `${c.numFrames * c.fullRailsPerNS} × ${fmtLen(c.railLen, 1)}`,
+            cls: 'c-amber',
+          });
+          if (c.cachoNS > 0.15) {
+            cutRows.push({
+              title: 'Cacho que falta (Extensión N-S)',
+              detail: 'Se cortan de sobrantes',
+              val: `${c.numFrames} × ${fmtLen(c.cachoNS, 1)}`,
+              cls: 'c-amber',
+            });
+          }
+        }
+      }
+
+      for (const leg of c.legs) {
+        cutRows.push({
+          title: `Patas ${leg.label}`,
+          detail: state.legMat === 'rail' ? 'Cortar de Riel Everest' : 'Cortar en PTR aparte',
+          val: `${c.numFrames} × ${fmtLen(leg.cutLen, 1)}`,
+          cls: 'c-green',
+        });
+      }
+      if (c.hasBraces) {
+        cutRows.push({
+          title: 'Tirantes Diagonales Externos',
+          detail: '2 bahías más externas',
+          val: `${c.braceCount} × ${fmtLen(c.braceLenCm, 1)}`,
+          cls: 'c-cyan',
+        });
+      }
+
+      const eoCount = c.numHorizRails * (c.splicesPerHoriz === 0 ? 1 : c.fullRailsPerEO + (c.cachoEO > 0.15 ? 1 : 0));
+      const beamCount = c.isDirectRail ? 0 : c.numFrames;
+      setText('lblTotalPieces', `${eoCount + beamCount + c.legs.length * c.numFrames + c.braceCount} PIEZAS`);
+      setHTML('cutListContainer', cutRows.map((r) => `
+        <div class="cut-row">
+          <div><div class="c-white" style="font-weight:700;">${r.title}</div><div style="font-size:10px;color:var(--muted);">${r.detail}</div></div>
+          <strong class="${r.cls}" style="text-align:right;white-space:nowrap;">${r.val}</strong>
+        </div>
+      `).join(''));
+
+      setHTML('eoNoticeBox', c.totalSplices > 0
+        ? `<strong>Regla de Empalmes:</strong> Se requieren <strong>${c.totalSplices}</strong> Coples / Extensiones de riel. Nunca instalar en voladizos ni en bahías extremas y mantener a <strong>&gt; 30 cm</strong> de cualquier soporte.`
+        : `<strong>Sin empalmes requeridos:</strong> El largo de línea (${fmtLen(c.horizRailLenCm, 1)}) cabe en un solo riel de ${fmtRailComm(c.railLen)}.`);
+
+      const anchorRows = [`<div class="cut-row"><span>Línea Frontal (Pata en L Base)</span><strong class="c-cyan">0.0 ${state.unit}</strong></div>`];
+      c.legs.filter((l) => !l.isFront).forEach((l, idx) => {
+        anchorRows.push(`<div class="cut-row"><span>Anclaje C${idx + 1} (${l.label.split(' ')[0]})</span><strong class="c-amber">${fmtLen(l.anchorC, 1)}</strong></div>`);
+      });
+      setHTML('anchorListContainer', anchorRows.join(''));
+
+      setText('lblBinSummary', `${c.binPlan.totalBars} barras · Merma ${c.binPlan.wastePct.toFixed(1)}%`);
+      setHTML('binContainer', c.binPlan.groups.map((g, idx) => {
+        const segs = g.items.map((it) => {
+          const pct = Math.max(4, (it.len / c.railLen) * 100);
+          return `<div class="bar-seg seg-${it.type}" style="width:${pct.toFixed(1)}%;" title="${it.lbl}: ${fmtLen(it.len, 1)}">${it.lbl} ${fmtShort(it.len)}</div>`;
+        }).join('');
+        const wPct = (g.rem / c.railLen) * 100;
+        const wSeg = wPct > 2 ? `<div class="bar-seg seg-waste" style="width:${wPct.toFixed(1)}%;">${fmtShort(g.rem)}</div>` : '';
+        return `
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:10px;margin-bottom:3px;" class="mono">
+              <span class="c-white">PATRÓN #${idx + 1} <strong class="c-cyan">(×${g.count} ${g.count === 1 ? 'barra' : 'barras'})</strong></span>
+              <span style="color:var(--muted);">Sobrante: ${fmtLen(g.rem, 1)}</span>
+            </div>
+            <div class="bar-track">${segs}${wSeg}</div>
+          </div>
+        `;
+      }).join(''));
+    }
+
+    function renderCompassUI() {
+      const h = ((Math.round(ui.heading) % 360) + 360) % 360;
+      const rose = byId('compassRose');
+      if (rose) rose.style.transform = `rotate(${-h}deg)`;
+      setText('compassCenterDeg', `${h}°`);
+
+      let diff = 180 - h;
+      while (diff > 180) diff -= 360;
+      while (diff < -180) diff += 360;
+      const absDiff = Math.abs(diff);
+      const locked = absDiff <= 5;
+
+      const box = byId('compassStatusBox');
+      const guid = byId('compassGuidance');
+      if (box && guid) {
+        box.classList.remove('hi-amber', 'hi-green');
+        if (locked) {
+          box.classList.add('hi-green');
+          guid.className = 'mono c-green';
+          guid.textContent = '[ ! ] OBJETIVO FIJADO — 180° SUR VERDADERO';
+          if (!ui.wasLocked) {
+            playCodecBeep();
+            if (navigator.vibrate) try { navigator.vibrate([80, 40, 80]); } catch (e) {}
+          }
+        } else {
+          box.classList.add('hi-amber');
+          guid.className = 'mono c-amber';
+          guid.textContent = diff > 0
+            ? `GIRA ${absDiff}° A LA DERECHA ↻`
+            : `GIRA ${absDiff}° A LA IZQUIERDA ↺`;
+        }
+      }
+      ui.wasLocked = locked;
+      setText('compassDetail', `AZIMUT: ${h}° · OBJETIVO: 180° SUR VERDADERO (+${JUAREZ_DECLINATION}° E)`);
+
+      const btn = byId('btnToggleCompass');
+      const modePill = byId('radarDragModePill');
+      if (btn) {
+        if (ui.compassLive) {
+          btn.className = 'cta-red';
+          btn.textContent = '⏹ DETENER BRÚJULA EN VIVO';
+        } else {
+          btn.className = 'cta-cyan';
+          btn.textContent = '📡 ACTIVAR BRÚJULA EN VIVO';
+        }
+      }
+      if (modePill) {
+        modePill.textContent = ui.compassLive
+          ? '📡 SENSOR EN VIVO ACTIVO (ARRASTRA PARA MODO MANUAL)'
+          : '↻ MODO TÁCTIL: GIRA EL RADAR CON EL DEDO';
+        modePill.className = ui.compassLive ? 'mono c-green' : 'mono c-cyan';
+      }
+
+      let lossTxt = '0% (Óptimo)';
+      if (absDiff > 5 && absDiff <= 30) lossTxt = `~${Math.round((absDiff / 30) * 12)}%`;
+      else if (absDiff > 30 && absDiff <= 60) lossTxt = '~15–25%';
+      else if (absDiff > 60) lossTxt = '> 30%';
+      setText('solareverLossVal', `${absDiff}° · ${lossTxt}`);
+
+      const eff = Math.max(78, 100 - Math.abs(state.tiltDeg - 30) * 0.23);
+      setText('tiltEffBadge', `${state.tiltDeg}°: ~${eff.toFixed(1)}% anual`);
+    }
+
+    function stopLiveCompass() {
+      if (activeOrientHandler && activeOrientEvent) {
+        try { window.removeEventListener(activeOrientEvent, activeOrientHandler, true); } catch (e) {}
+      }
+      activeOrientHandler = null;
+      activeOrientEvent = null;
+      ui.compassLive = false;
+      renderCompassUI();
+    }
+
+    function startLiveCompass() {
+      const handleOrient = (e) => {
+        let rawDeg = null;
+        if (typeof e.webkitCompassHeading === 'number') {
+          rawDeg = e.webkitCompassHeading + JUAREZ_DECLINATION;
+        } else if (typeof e.alpha === 'number') {
+          rawDeg = (360 - e.alpha) + JUAREZ_DECLINATION;
+        }
+        if (rawDeg !== null && !isNaN(rawDeg)) {
+          const norm = ((rawDeg % 360) + 360) % 360;
+          let delta = norm - ui.heading;
+          while (delta > 180) delta -= 360;
+          while (delta < -180) delta += 360;
+          ui.heading = ((ui.heading + delta * 0.35) % 360 + 360) % 360;
+          renderCompassUI();
+        }
+      };
+
+      try {
+        if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+          DeviceOrientationEvent.requestPermission().then((res) => {
+            if (res === 'granted') {
+              activeOrientEvent = 'deviceorientation';
+              activeOrientHandler = handleOrient;
+              window.addEventListener(activeOrientEvent, activeOrientHandler, true);
+              ui.compassLive = true;
+              renderCompassUI();
+              showToast('[ BRÚJULA iOS ACTIVA ]');
+            } else {
+              showToast('[ PERMISO DENEGADO — GIRA EL RADAR CON EL DEDO ]');
+            }
+          }).catch(() => showToast('[ GIRA EL RADAR CON EL DEDO ]'));
+        } else if ('ondeviceorientationabsolute' in window) {
+          activeOrientEvent = 'deviceorientationabsolute';
+          activeOrientHandler = handleOrient;
+          window.addEventListener(activeOrientEvent, activeOrientHandler, true);
+          ui.compassLive = true;
+          renderCompassUI();
+          showToast('[ BRÚJULA ANDROID ACTIVA ]');
+        } else if ('ondeviceorientation' in window) {
+          activeOrientEvent = 'deviceorientation';
+          activeOrientHandler = handleOrient;
+          window.addEventListener(activeOrientEvent, activeOrientHandler, true);
+          ui.compassLive = true;
+          renderCompassUI();
+          showToast('[ BRÚJULA ACTIVA ]');
+        } else {
+          showToast('[ SIN SENSOR — GIRA EL RADAR CON EL DEDO ]');
+        }
+      } catch (err) {
+        showToast('[ ERROR SENSOR — GIRA EL RADAR CON EL DEDO ]');
+      }
+    }
+
+    // Direct Finger-Drag Pointer Events on Radar Dial
+    function bindRadarDrag() {
+      const wrap = byId('radarDialWrap');
+      if (!wrap) return;
+
+      const getPointerAngle = (e) => {
+        const rect = wrap.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        return Math.atan2(e.clientY - cy, e.clientX - cx) * (180 / Math.PI);
+      };
+
+      wrap.addEventListener('pointerdown', (e) => {
+        try {
+          if (ui.compassLive) {
+            stopLiveCompass();
+            showToast('[ MODO TÁCTIL — GIRA CON EL DEDO ]');
+          }
+          drag.active = true;
+          drag.pointerId = e.pointerId;
+          drag.lastAngle = getPointerAngle(e);
+          wrap.classList.add('dragging');
+          if (wrap.setPointerCapture) wrap.setPointerCapture(e.pointerId);
+        } catch (err) {}
+      });
+
+      wrap.addEventListener('pointermove', (e) => {
+        if (!drag.active || e.pointerId !== drag.pointerId) return;
+        try {
+          const cur = getPointerAngle(e);
+          let delta = cur - drag.lastAngle;
+          while (delta > 180) delta -= 360;
+          while (delta < -180) delta += 360;
+          drag.lastAngle = cur;
+          ui.heading = ((ui.heading - delta) % 360 + 360) % 360;
+          renderCompassUI();
+        } catch (err) {}
+      });
+
+      const endDrag = (e) => {
+        if (!drag.active || (drag.pointerId !== null && e.pointerId !== drag.pointerId)) return;
+        drag.active = false;
+        drag.pointerId = null;
+        wrap.classList.remove('dragging');
+      };
+      wrap.addEventListener('pointerup', endDrag);
+      wrap.addEventListener('pointercancel', endDrag);
+    }
+
+    function renderSideSVG(c) {
+      setText('lblSideTitle', state.legGeom === 'vertical'
+        ? 'PERFIL LATERAL // PATAS VERTICALES (90° TECHO)'
+        : 'PERFIL LATERAL // PATAS INCLINADAS (90° RIEL K2)');
+
+      const svg = byId('svgSide');
+      if (!svg) return;
+      const rad = (c.tilt * Math.PI) / 180;
+      const roofY = 278;
+      const startX = 110;
+      const maxSpanX = 470;
+      const scale = Math.min(1.15, maxSpanX / Math.max(120, c.railALenCm * Math.cos(rad) + 70));
+
+      const basePx = Math.min(86, Math.max(14, state.baseHeightCm * scale * 0.62));
+      const p0x = startX;
+      const p0y = roofY - basePx;
+      const pEndX = p0x + c.railALenCm * Math.cos(rad) * scale;
+      const pEndY = p0y - c.railALenCm * Math.sin(rad) * scale;
+
+      let legsSvg = '';
+      if (state.baseHeightCm > 20) {
+        legsSvg += `<line x1="65" y1="${p0y.toFixed(1)}" x2="640" y2="${p0y.toFixed(1)}" stroke="#44dbc8" stroke-width="1" stroke-dasharray="4 4" stroke-opacity="0.45"/>`;
+        legsSvg += `<line x1="${p0x}" y1="${p0y}" x2="${p0x}" y2="${roofY}" stroke="#4ade80" stroke-width="4"/>`;
+        legsSvg += `<text x="${p0x - 8}" y="${((p0y + roofY) / 2).toFixed(1)}" text-anchor="end" fill="#4ade80" font-family="monospace" font-size="11">${fmtShort(state.baseHeightCm)}</text>`;
+      }
+      legsSvg += `<rect x="${p0x - 6}" y="${roofY - 6}" width="12" height="6" fill="#e6b84c"/>`;
+
+      c.legs.filter((l) => !l.isFront).forEach((l, idx) => {
+        const rx = p0x + l.d * Math.cos(rad) * scale;
+        const ry = p0y - l.d * Math.sin(rad) * scale;
+        let bx = rx;
+        const by = roofY;
+        if (state.legGeom === 'k2_90') {
+          const dy = roofY - ry;
+          bx = rx + dy * Math.tan(rad);
+        }
+        legsSvg += `<line x1="${rx.toFixed(1)}" y1="${ry.toFixed(1)}" x2="${bx.toFixed(1)}" y2="${by}" stroke="#4ade80" stroke-width="4"/>`;
+        legsSvg += `<rect x="${(bx - 6).toFixed(1)}" y="${roofY - 6}" width="12" height="6" fill="#e6b84c"/>`;
+        const mx = (rx + bx) / 2 + 8;
+        const my = (ry + by) / 2;
+        legsSvg += `<text x="${mx.toFixed(1)}" y="${my.toFixed(1)}" fill="#4ade80" font-family="monospace" font-size="11" font-weight="700">B${idx + 1}: ${fmtShort(l.cutLen)}</text>`;
+        legsSvg += `<text x="${bx.toFixed(1)}" y="${roofY + 18}" text-anchor="middle" fill="#8fa390" font-family="monospace" font-size="10">C${idx + 1}:${fmtShort(l.anchorC)}</text>`;
+      });
+
+      const arcR = 46;
+      const ax = p0x + arcR;
+      const ay = p0y;
+      const bxArc = p0x + arcR * Math.cos(rad);
+      const byArc = p0y - arcR * Math.sin(rad);
+
+      const beamLine = c.isDirectRail
+        ? ''
+        : `<line x1="${p0x}" y1="${p0y}" x2="${pEndX.toFixed(1)}" y2="${pEndY.toFixed(1)}" stroke="#e6b84c" stroke-width="5" stroke-linecap="round"/>`;
+      const topLbl = c.isDirectRail
+        ? `RIEL DIRECTO (SIN LARGUERO N-S) · ${c.tilt}°`
+        : `LARGUERO N-S: ${fmtLen(c.railALenCm, 1)} · ${c.tilt}°`;
+
+      svg.innerHTML = `
+        <line x1="40" y1="${roofY}" x2="660" y2="${roofY}" stroke="#415746" stroke-width="2"/>
+        <text x="50" y="${roofY + 34}" fill="#8fa390" font-family="monospace" font-size="11">SUR (FRENTE)</text>
+        <text x="650" y="${roofY + 34}" text-anchor="end" fill="#8fa390" font-family="monospace" font-size="11">NORTE (TRASERO)</text>
+        ${legsSvg}
+        <line x1="${p0x}" y1="${p0y}" x2="${(p0x + 64).toFixed(1)}" y2="${p0y}" stroke="#8fa390" stroke-width="1" stroke-dasharray="3 3"/>
+        <path d="M ${ax.toFixed(1)} ${ay.toFixed(1)} A ${arcR} ${arcR} 0 0 0 ${bxArc.toFixed(1)} ${byArc.toFixed(1)}" fill="none" stroke="#e6b84c" stroke-width="1.5"/>
+        <text x="${(p0x + 56).toFixed(1)}" y="${(p0y - 6).toFixed(1)}" fill="#e6b84c" font-family="monospace" font-size="11" font-weight="700">${c.tilt}°</text>
+        ${beamLine}
+        <line x1="${p0x - 10}" y1="${p0y - 12}" x2="${(pEndX + 10).toFixed(1)}" y2="${(pEndY - 12).toFixed(1)}" stroke="#44dbc8" stroke-width="6" stroke-linecap="round"/>
+        <text x="${((p0x + pEndX) / 2).toFixed(1)}" y="${((p0y + pEndY) / 2 - 22).toFixed(1)}" text-anchor="middle" fill="#44dbc8" font-family="monospace" font-size="12" font-weight="700">${topLbl}</text>
+      `;
+    }
+
+    function renderTopSVG(c) {
+      const svg = byId('svgTop');
+      if (!svg) return;
+      const drawW = 540, drawH = 215;
+      const scale = Math.min(drawW / Math.max(100, c.horizRailLenCm), drawH / Math.max(100, c.projectedDepthCm));
+      const totW = c.horizRailLenCm * scale;
+      const totH = c.projectedDepthCm * scale;
+      const ox = (700 - totW) / 2;
+      const oy = (335 - totH) / 2;
+
+      let out = `<rect x="${ox.toFixed(1)}" y="${oy.toFixed(1)}" width="${totW.toFixed(1)}" height="${totH.toFixed(1)}" fill="rgba(68,219,200,0.05)" stroke="#2e3f32" stroke-dasharray="4 4"/>`;
+
+      if (!c.isDirectRail) {
+        for (let f = 0; f < c.numFrames; f++) {
+          const fx = ox + (c.latOverhang + f * c.lateralSpanCm) * scale;
+          out += `<line x1="${fx.toFixed(1)}" y1="${(oy - 8).toFixed(1)}" x2="${fx.toFixed(1)}" y2="${(oy + totH + 8).toFixed(1)}" stroke="#e6b84c" stroke-width="2.5"/>`;
+        }
+      }
+
+      const cellH = totH / c.activeRows;
+      const cellW = (totW - 8) / c.maxCols;
+      for (let r = 0; r < c.activeRows; r++) {
+        const cols = c.rowCounts[r];
+        const y1 = oy + r * cellH + cellH * 0.25;
+        const y2 = oy + r * cellH + cellH * 0.75;
+        out += `<line x1="${ox.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${(ox + totW).toFixed(1)}" y2="${y1.toFixed(1)}" stroke="#dce8dc" stroke-width="2" stroke-opacity="0.75"/>`;
+        out += `<line x1="${ox.toFixed(1)}" y1="${y2.toFixed(1)}" x2="${(ox + totW).toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#dce8dc" stroke-width="2" stroke-opacity="0.75"/>`;
+        for (let col = 0; col < cols; col++) {
+          const px = ox + 4 + col * cellW;
+          const py = oy + r * cellH;
+          out += `<rect x="${(px + 2).toFixed(1)}" y="${(py + 2).toFixed(1)}" width="${(cellW - 4).toFixed(1)}" height="${(cellH - 4).toFixed(1)}" fill="rgba(20,45,56,0.72)" stroke="#44dbc8" stroke-width="1.2"/>`;
+        }
+        for (let cl = 0; cl <= cols; cl++) {
+          const cx = ox + 4 + cl * cellW;
+          out += `<circle cx="${cx.toFixed(1)}" cy="${y1.toFixed(1)}" r="2.7" fill="#4ade80"/>`;
+          out += `<circle cx="${cx.toFixed(1)}" cy="${y2.toFixed(1)}" r="2.7" fill="#4ade80"/>`;
+        }
+        if (c.splicesPerHoriz > 0) {
+          const sx = ox + totW / 2;
+          out += `<rect x="${(sx - 5).toFixed(1)}" y="${(y1 - 3).toFixed(1)}" width="10" height="6" fill="#e05252"/>`;
+          out += `<rect x="${(sx - 5).toFixed(1)}" y="${(y2 - 3).toFixed(1)}" width="10" height="6" fill="#e05252"/>`;
+        }
+      }
+
+      out += `<text x="350" y="22" text-anchor="middle" fill="#e05252" font-family="monospace" font-size="12" font-weight="700">NORTE (ALTO)</text>`;
+      out += `<text x="26" y="172" text-anchor="middle" fill="#8fa390" font-family="monospace" font-size="12" font-weight="700">W</text>`;
+      out += `<text x="674" y="172" text-anchor="middle" fill="#8fa390" font-family="monospace" font-size="12" font-weight="700">E</text>`;
+      out += `<text x="350" y="344" text-anchor="middle" fill="#44dbc8" font-family="monospace" font-size="12" font-weight="700">SUR (FRENTE · 180°) — ANCHO: ${fmtLen(c.horizRailLenCm, 1)}</text>`;
+      svg.innerHTML = out;
+      setText('radarFootprint', `Huella: ${fmtLen(c.horizRailLenCm, 1)} (E-O) × ${fmtLen(c.projectedDepthCm, 1)} (N-S) · ${c.numFrames} apoyos/marcos · ${c.crossClamps} Abrazaderas (verdes)`);
+    }
+
+    function renderTab4(c) {
+      setText('lblTotalKwp', `${c.N} × ${state.panelWatts} W = ${c.totalKwp.toFixed(2)} kWp`);
+      setValIdle('inputWatts', state.panelWatts);
+      setValIdle('inputVoc', state.voc);
+      setValIdle('inputIsc', state.isc);
+
+      document.querySelectorAll('.watts-chip').forEach((b) => {
+        b.classList.toggle('active-amber', parseInt(b.dataset.val, 10) === state.panelWatts);
+      });
+
+      document.querySelectorAll('.inv-type-card').forEach((card) => {
+        const isAct = card.dataset.type === state.invType;
+        card.classList.toggle('active', isAct);
+        const tag = card.querySelector('.tac-tag');
+        if (tag) tag.classList.toggle('hidden', !isAct);
+      });
+
+      const bc = byId('blockCentral');
+      const bm = byId('blockMicro');
+      if (bc) bc.classList.toggle('hidden', state.invType !== 'central');
+      if (bm) bm.classList.toggle('hidden', state.invType !== 'micro');
+
+      setValIdle('inputInvBrand', state.invBrand);
+      setValIdle('selectCentralKw', state.centralKw);
+      setValIdle('selectAcGrid', state.acGrid);
+      setValIdle('inputVmaxDc', state.vmaxDc);
+      setValIdle('inputStrings', c.safeStrings);
+      setText('lblInvSuggest', `Sugerido: ${c.sugCentralKw} kW`);
+      setText('lblAcCurrent', `I_ac: ${c.iAcCentral.toFixed(1)} A · DC/AC: ${c.dcAcCentral.toFixed(2)}`);
+
+      document.querySelectorAll('.vmax-btn').forEach((b) => {
+        b.classList.toggle('active', parseInt(b.dataset.v, 10) === state.vmaxDc);
+      });
+
+      const distText = c.remStr === 0
+        ? `${c.safeStrings} ${c.safeStrings === 1 ? 'cadena' : 'cadenas'} × ${c.basePerStr} paneles`
+        : `${c.safeStrings} cadenas: ${c.remStr}×${c.basePerStr + 1} + ${c.safeStrings - c.remStr}×${c.basePerStr} paneles`;
+      setText('lblStringsDist', distText);
+
+      const cc = byId('coldCheckCard');
+      const cv = byId('lblColdVerdict');
+      if (cc && cv) {
+        cc.classList.remove('hi-green', 'hi-red');
+        cc.classList.add(c.coldDanger ? 'hi-red' : 'hi-green');
+        cv.className = `mono ${c.coldDanger ? 'c-red' : 'c-green'}`;
+        cv.textContent = c.coldDanger ? '[ ! ] PELIGRO: EXCEDE Vmax DC EN FRÍO' : '[ OK ] VOLTAJE FRÍO (−10°C) SEGURO';
+      }
+      setText('lblColdPct', `${c.coldPct.toFixed(0)}% de Vmax`);
+      setText('lblColdDetail', `Voc (25°C): ${c.voc25.toFixed(1)} V · Voc (−10°C): ${c.vocCold.toFixed(1)} V · Límite: ${state.vmaxDc} V`);
+
+      setText('lblFuseRuleBadge', c.fuseRequiredByNom ? 'OBLIGATORIO (3+ cadenas)' : `Fusible ${c.fuseRecA}A`);
+      setHTML('lblDcNormDetail', `
+        <strong>Fusible Solar DC:</strong> Isc (${state.isc}A) × 1.56 = ${(state.isc * 1.56).toFixed(1)}A → <strong>${c.fuseRecA} A</strong> en (+ y −).<br/>
+        <strong>Cable DC:</strong> ${c.dcCableAwg} · <strong>MC4:</strong> IP67/68 (≥30A/1500V).
+      `);
+
+      setHTML('centralElecGrid', `
+        <div class="kpi-card"><div class="kpi-lbl c-amber">Breaker AC (125%)</div><div class="kpi-val c-white" style="font-size:19px;">1 × ${c.breakerCentralA} A</div><div class="kpi-sub">THHW-LS 90°C: ${c.acCableAwg}</div></div>
+        <div class="kpi-card"><div class="kpi-lbl c-amber">Portafusible / Fusible DC</div><div class="kpi-val c-white" style="font-size:19px;">${c.fuseHolders} / ${c.fusesDcQty} (${c.fuseRecA}A)</div><div class="kpi-sub">Supresor AC + Supresor DC</div></div>
+        <div class="kpi-card"><div class="kpi-lbl">Centros de Carga IP65</div><div class="kpi-val c-cyan" style="font-size:16px;">1 AC · 1 DC (${c.dcBoxSpaces} esp)</div><div class="kpi-sub">Corbatas/Cinchos: ${c.zipTies} bolsa(s)</div></div>
+      `);
+
+      setValIdle('selectMicroModel', state.microModel);
+      setValIdle('selectAcGridMicro', state.acGridMicro);
+      setValIdle('inputMicroQty', c.microQty);
+      const ma = byId('btnMicroAuto');
+      if (ma) ma.classList.toggle('active', state.microQtyManual === null);
+
+      setHTML('microTelemetry', `
+        <div class="kpi-card hi-cyan"><div class="kpi-lbl c-cyan">Potencia AC Micros</div><div class="kpi-val c-cyan" style="font-size:19px;">${c.totalMicroKw.toFixed(2)} kW</div><div class="kpi-sub">DC/AC: ${c.dcAcMicro.toFixed(2)}</div></div>
+        <div class="kpi-card"><div class="kpi-lbl c-amber">I_ac / Breaker (125%)</div><div class="kpi-val c-amber" style="font-size:19px;">${c.iAcMicro.toFixed(1)} A / ${c.breakerMicroA} A</div><div class="kpi-sub">Cable Troncal AC: ${c.microQty} pzas</div></div>
+        <div class="kpi-card"><div class="kpi-lbl">Accesorios</div><div class="kpi-val c-white" style="font-size:15px;">1 Tapa AC · 1 DTU</div><div class="kpi-sub">Sin fusibles DC</div></div>
+      `);
+
+      setValIdle('inputBusbarA', state.busbarA);
+      setValIdle('inputMainBreakerA', state.mainBreakerA);
+      setText('lblBusbarMaxSolar', `Máx. Solar: ${c.maxSolarBreakerA} A`);
+      const bCard = byId('busbar120Card');
+      const bVerd = byId('lblBusbarVerdict');
+      if (bCard && bVerd) {
+        bCard.classList.remove('hi-green', 'hi-red');
+        bCard.classList.add(c.busbarOk ? 'hi-green' : 'hi-red');
+        bVerd.className = `mono ${c.busbarOk ? 'c-green' : 'c-red'}`;
+        bVerd.textContent = c.busbarOk ? '[ OK ] CUMPLE REGLA DEL 120%' : '[ ! ] EXCEDE REGLA DEL 120%';
+      }
+      setText('lblBusbarDetail', c.busbarOk
+        ? `Barra ${state.busbarA}A × 1.20 = ${c.busbarLimit120}A. Principal (${state.mainBreakerA}A) + Solar (${c.activeBreakerA}A) = ${state.mainBreakerA + c.activeBreakerA}A. Instalar breaker solar en el extremo opuesto al principal.`
+        : `Principal (${state.mainBreakerA}A) + Solar (${c.activeBreakerA}A) = ${state.mainBreakerA + c.activeBreakerA}A supera ${c.busbarLimit120}A. Requiere bajar interruptor principal o cambiar tablero.`);
+
+      const done = state.checklist.filter(Boolean).length;
+      setText('lblChkProgress', `${done} / ${CHECKLIST_ITEMS.length}`);
+      setHTML('checklistContainer', CHECKLIST_ITEMS.map((txt, idx) => {
+        const ok = !!state.checklist[idx];
+        return `<button type="button" data-action="toggle-chk" data-idx="${idx}" class="chk-item${ok ? ' done' : ''}"><span class="chk-box">${ok ? '✓' : ''}</span><span>${escHtml(txt)}</span></button>`;
+      }).join(''));
+    }
+
+    // Clean, human-readable BOM (ZERO catalog codes, ZERO .pn-badge)
+    function getBom(c) {
+      const sq = (k, base) => ({ qty: Math.max(0, base + (state.structDeltas[k] || 0)), edited: (state.structDeltas[k] || 0) !== 0 });
+      const eq = (k, base) => ({ qty: Math.max(0, base + (state.elecDeltas[k] || 0)), edited: (state.elecDeltas[k] || 0) !== 0 });
+
+      const clampRows = state.clampMode === 'cross_yeti'
+        ? [
+            { k: 'crossMid', name: 'Abrazadera intermedia (Cross Clamp)', ...sq('crossMid', c.midClamps), unit: 'pzas' },
+            { k: 'yetiEnd', name: 'Abrazadera final oculta (Yeti Clamp)', ...sq('yetiEnd', c.endClamps), unit: 'pzas' },
+          ]
+        : [
+            { k: 'crossAll', name: 'Abrazadera Cross Clamp (Intermedias + Finales)', ...sq('crossAll', c.crossClamps), unit: 'pzas' },
+          ];
+
+      const struct = [
+        { k: 'rails', name: `Riel Everest ${fmtRailComm(c.railLen)}`, ...sq('rails', c.binPlan.totalBars), unit: 'barras' },
+        { k: 'splices', name: 'Cople / Extensión de riel', ...sq('splices', c.totalSplices), unit: 'pzas' },
+        ...(c.ptrBars6m > 0 ? [{ k: 'ptr', name: 'Perfil PTR 6.00 m (Patas)', ...sq('ptr', c.ptrBars6m), unit: 'tramos' }] : []),
+        ...clampRows,
+        { k: 'climber', name: 'Sujetador de rieles (Climber)', ...sq('climber', c.climberSet), unit: 'pzas' },
+        { k: 'lfoot', name: 'Pata en L (L-Foot)', ...sq('lfoot', c.lFoot), unit: 'pzas' },
+        { k: 'taquetes', name: 'Taquetes de expansión', ...sq('taquetes', c.taquetes), unit: 'pzas' },
+        { k: 'tilt', name: 'Soporte de inclinación (Tilt)', ...sq('tilt', c.tiltConnectors), unit: 'pzas' },
+        { k: 'glug', name: 'Zapata de aterrizaje (Tierra)', ...sq('glug', c.groundLugs), unit: 'pzas' },
+        ...(c.crMicroKits > 0 ? [{ k: 'crkit', name: 'Kit sujetador de tirantes / microinversor', ...sq('crkit', c.crMicroKits), unit: 'pzas' }] : []),
+        { k: 'endcaps', name: 'Tapa final de riel (End Cap)', ...sq('endcaps', c.endCaps), unit: 'pzas' },
+      ];
+
+      const cableRows = [
+        { k: 'dcWireRed', name: 'Cable Solar Cal. 10 Rojo', ...eq('dcWireRed', c.dcRedM), unit: 'm' },
+        { k: 'dcWireBlack', name: 'Cable Solar Cal. 10 Negro', ...eq('dcWireBlack', c.dcBlackM), unit: 'm' },
+        { k: 'groundWireGreen', name: 'Cable Verde Tierra Cal. 10', ...eq('groundWireGreen', c.groundGreenM), unit: 'm' },
+      ];
+
+      const elec = state.invType === 'micro'
+        ? [
+            { k: 'micros', name: `Microinversor ${c.microW}W ${c.panelsPerMicro}-en-1`, ...eq('micros', c.microQty), unit: 'pzas' },
+            { k: 'trunk', name: 'Cable Troncal AC', ...eq('trunk', c.microQty), unit: 'pzas' },
+            { k: 'endcap', name: 'Tapa final de bus AC', ...eq('endcap', 1), unit: 'pza' },
+            { k: 'dtu', name: 'Monitoreo DTU', ...eq('dtu', 1), unit: 'pza' },
+            { k: 'breaker', name: `Breaker AC Dedicado ${c.breakerMicroA}A`, ...eq('breaker', 1), unit: 'pza' },
+            { k: 'spdAc', name: 'Supresor de picos AC', ...eq('spdAc', 1), unit: 'pza' },
+            { k: 'acBox', name: 'Centro de carga IP65 AC', ...eq('acBox', 1), unit: 'pza' },
+            ...cableRows,
+            { k: 'acWire', name: `Cable AC THHW-LS (${c.acCableAwg})`, ...eq('acWire', 30), unit: 'm' },
+            { k: 'pat', name: 'Varilla Copperweld + Conector Tierra', ...eq('pat', 1), unit: 'kit' },
+            { k: 'zip', name: 'Cinchos metálicos UV / Corbatas', ...eq('zip', c.zipTies), unit: 'bolsa' },
+          ]
+        : [
+            { k: 'inv', name: `${state.invBrand.trim() || 'Inversor Central'} ${state.centralKw} kW`, ...eq('inv', 1), unit: 'pza' },
+            { k: 'breaker', name: `Breaker AC Dedicado ${c.breakerCentralA}A`, ...eq('breaker', 1), unit: 'pza' },
+            { k: 'fHold', name: 'Portafusible DC', ...eq('fHold', c.fuseHolders), unit: 'pzas' },
+            { k: 'fuses', name: `Fusible Solar DC ${c.fuseRecA}A`, ...eq('fuses', c.fusesDcQty), unit: 'pzas' },
+            { k: 'spdDc', name: 'Supresor de picos DC (Tipo II)', ...eq('spdDc', 1), unit: 'pza' },
+            { k: 'dcSw', name: 'Seccionador DC Bipolar', ...eq('dcSw', 1), unit: 'pza' },
+            { k: 'dcBox', name: `Centro de carga IP65 DC (${c.dcBoxSpaces} esp)`, ...eq('dcBox', 1), unit: 'pza' },
+            { k: 'acBox', name: 'Centro de carga IP65 AC', ...eq('acBox', 1), unit: 'pza' },
+            { k: 'spdAc', name: 'Supresor de picos AC', ...eq('spdAc', 1), unit: 'pza' },
+            { k: 'mc4', name: 'Conectores MC4 (par)', ...eq('mc4', c.safeStrings * 2), unit: 'pares' },
+            ...cableRows,
+            { k: 'acWire', name: `Cable AC THHW-LS (${c.acCableAwg})`, ...eq('acWire', 30), unit: 'm' },
+            { k: 'pat', name: 'Varilla Copperweld + Conector Tierra', ...eq('pat', 1), unit: 'kit' },
+            { k: 'zip', name: 'Cinchos metálicos UV / Corbatas', ...eq('zip', c.zipTies), unit: 'bolsa' },
+          ];
+      return { struct, elec };
+    }
+
+    function renderTab5(c) {
+      setValIdle('inputSessionRef', ui.sessionRef);
+      document.querySelectorAll('.clamp-mode-mini').forEach((b) => b.classList.toggle('active', b.dataset.mode === state.clampMode));
+
+      const bom = getBom(c);
+      const rowHtml = (grp, it) => `
+        <div class="bom-row" data-bom-key="${escHtml(it.k)}">
+          <div style="min-width:0;">
+            <span class="c-white">${escHtml(it.name)}</span>
+            ${it.edited ? `<span class="bom-edited-tag">EDIT</span>` : ''}
+          </div>
+          <div class="bom-ctrl">
+            <button type="button" data-action="bom-step" data-grp="${grp}" data-k="${escHtml(it.k)}" data-delta="-1" class="bom-mini-btn no-print">−</button>
+            <span class="bom-qty ${grp === 'struct' ? 'c-cyan' : 'c-amber'}">${it.qty} ${escHtml(it.unit)}</span>
+            <button type="button" data-action="bom-step" data-grp="${grp}" data-k="${escHtml(it.k)}" data-delta="1" class="bom-mini-btn no-print">+</button>
+          </div>
+        </div>
+      `;
+      setHTML('bomStructList', bom.struct.map((it) => rowHtml('struct', it)).join(''));
+      setHTML('bomElecList', bom.elec.map((it) => rowHtml('elec', it)).join(''));
+      setHTML('bomExtraList', state.extras.map((ex, idx) => `
+        <div class="cut-row">
+          <span>${escHtml(ex.name)}</span>
+          <div class="bom-ctrl">
+            <strong class="c-cyan">${ex.qty}</strong>
+            <button type="button" data-action="del-extra" data-idx="${idx}" class="bom-mini-btn" style="color:var(--red);">×</button>
+          </div>
+        </div>
+      `).join(''));
+    }
+
+    function buildWhatsAppText(c) {
+      const bom = getBom(c);
+      const bedNames = { 1: 'Sencilla', 2: 'Doble', 3: 'Triple', 4: 'Cuádruple' };
+      const geomName = state.legGeom === 'vertical' ? 'Patas Verticales (90° techo)' : 'Patas Inclinadas (90° riel K2)';
+      const structName = c.isDirectRail ? 'Riel Directo con Patas (sin Climbers)' : 'Parrilla Multi-Row (con Climbers)';
+      const cutSummary = c.isDirectRail
+        ? `${c.numHorizRails}× E-O ${fmtLen(c.horizRailLenCm, 1)} | Patas: ${c.legs.map((l) => `${l.label.split(' ')[0]} ${fmtLen(l.cutLen, 1)}`).join(', ')}`
+        : `${c.numHorizRails}× E-O ${fmtLen(c.horizRailLenCm, 1)} | ${c.numFrames}× Larguero N-S ${fmtLen(c.railALenCm, 1)} | Patas: ${c.legs.map((l) => `${l.label.split(' ')[0]} ${fmtLen(l.cutLen, 1)}`).join(', ')}`;
+
+      const lines = [
+        `📡 *REQUISICIÓN SOLAR — METAL PANEL SOLID v5.6*`,
+        ...(ui.sessionRef.trim() ? [`📌 *Referencia:* ${ui.sessionRef.trim()}`] : []),
+        `📐 *Sistema:* ${c.N} paneles (${state.panelWatts}W = ${c.totalKwp.toFixed(2)} kWp)`,
+        `🏗️ *Estructura:* ${structName} | Cama ${bedNames[state.rows]} | ${c.tilt}° | ${geomName} | Riel ${fmtRailComm(c.railLen)} | Base ${fmtShort(state.baseHeightCm)}`,
+        `📏 *Cortes Taller:* ${cutSummary}`,
+        ``,
+        `*1. ESTRUCTURA DE MONTAJE:*`,
+        ...bom.struct.filter((x) => x.qty > 0).map((x) => `• ${x.qty} ${x.unit} — ${x.name}`),
+        ``,
+        `*2. SISTEMA ELÉCTRICO Y CABLEADO:*`,
+        ...bom.elec.filter((x) => x.qty > 0).map((x) => `• ${x.qty} ${x.unit} — ${x.name}`),
+      ];
+      if (state.extras.length > 0) {
+        lines.push(``, `*3. EXTRAS:*`, ...state.extras.map((e) => `• ${e.qty} — ${e.name}`));
+      }
+      return lines.join('\n');
+    }
+
+    function copyTextFallback(text, okMsg) {
+      const msg = okMsg || '[ COPIADO AL PORTAPAPELES ]';
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(msg);
+      } catch (e) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => showToast(msg)).catch(() => showToast('[ NO SE PUDO COPIAR ]'));
+        } else {
+          showToast('[ NO SE PUDO COPIAR ]');
+        }
+      }
+      document.body.removeChild(ta);
+    }
+
+    function renderAll(shouldSave) {
+      try {
+        cache = computeAll(state);
+        renderHeader(cache);
+        renderTab1(cache);
+        renderTab2(cache);
+        renderCompassUI();
+        renderSideSVG(cache);
+        renderTopSVG(cache);
+        renderTab4(cache);
+        renderTab5(cache);
+        if (ui.presetsModalOpen) renderPresetsModal();
+        if (shouldSave) autoSaveState();
+      } catch (err) {
+        console.error('Render error:', err);
+      }
+    }
+
+    function setTab(tab) {
+      ui.activeTab = tab;
+      document.querySelectorAll('.tab-panel').forEach((p) => p.classList.toggle('hidden', p.id !== `tab-${tab}`));
+      document.querySelectorAll('.hud-tab').forEach((b) => {
+        const act = b.dataset.tab === tab;
+        b.classList.toggle('active', act);
+        if (act && b.scrollIntoView) {
+          try { b.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' }); } catch (e) {}
+        }
+      });
+    }
+
+    function setRadarTab(sub) {
+      ui.radarTab = sub;
+      document.querySelectorAll('.radar-panel').forEach((p) => p.classList.toggle('hidden', p.id !== `radar-${sub}`));
+      document.querySelectorAll('.radar-sub-btn').forEach((b) => b.classList.toggle('active', b.dataset.sub === sub));
+    }
+
+    function loadFactoryPreset(key, closeModal) {
+      const prevUnit = state.unit;
+      state = createDefaultConfig();
+      state.unit = prevUnit;
+      if (key === '16p') {
+        const p = PANEL_PRESETS.ja_645;
+        state.activePreset = '16p';
+        state.panels = 16;
+        state.rows = 2;
+        state.structType = 'multirow';
+        state.clampMode = 'cross_yeti';
+        state.tiltDeg = 15;
+        state.isCustomTilt = false;
+        state.legGeom = 'vertical';
+        state.baseHeightCm = 20;
+        state.panelModel = 'ja_645';
+        state.panelH = p.h;
+        state.panelW = p.w;
+        state.panelWatts = p.watts;
+        state.voc = p.voc;
+        state.isc = p.isc;
+        state.railLenCm = 470;
+        state.framesManual = 7;
+        state.supportMode = 'k2_72';
+        state.centralKw = 10;
+        state.strings = 2;
+        showToast('[ PRESET 16P (2×8 · JA SOLAR 645W · 4 APOYOS/MARCO) CARGADO ]');
+      } else {
+        state.activePreset = '14p';
+        showToast('[ PRESET 14P (1×14 · RENESOLA 640W · RIEL 4.70m) CARGADO ]');
+      }
+      if (closeModal) closePresetsModal();
+      renderAll(true);
+    }
+
+    function openPresetsModal() {
+      ui.presetsModalOpen = true;
+      ui.deleteConfirmId = null;
+      ui.factoryResetConfirm = false;
+      ui.importJsonOpen = false;
+      renderPresetsModal();
+    }
+
+    function closePresetsModal() {
+      ui.presetsModalOpen = false;
+      ui.deleteConfirmId = null;
+      ui.factoryResetConfirm = false;
+      ui.importJsonOpen = false;
+      const modal = byId('presetsModal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function saveCurrentAsPreset() {
+      const nEl = byId('inputPresetName');
+      const noteEl = byId('inputPresetNote');
+      const rawName = nEl ? nEl.value.trim() : '';
+      const name = rawName || `Arreglo ${state.panels}P (${state.rows}F · ${state.tiltDeg}°)`;
+      const note = noteEl ? noteEl.value.trim() : '';
+      const item = {
+        id: 'prs_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+        name: name.slice(0, 60),
+        note: note.slice(0, 90),
+        savedAt: formatNowStamp(),
+        data: sanitizeConfig(JSON.parse(JSON.stringify(state))),
+      };
+      savedPresets.unshift(item);
+      persistSavedPresets();
+      if (nEl) nEl.value = '';
+      if (noteEl) noteEl.value = '';
+      renderHeader(cache || computeAll(state));
+      renderPresetsModal();
+      showToast(`[ PRESET "${item.name}" GUARDADO ]`);
+    }
+
+    // Central Delegated Click Handler
+    function onDocClick(e) {
+      try {
+        if (e.target && e.target.id === 'presetsModal') {
+          closePresetsModal();
+          return;
+        }
+        const btn = e.target.closest('[data-action]');
+        if (!btn) return;
+        const act = btn.dataset.action;
+
+        switch (act) {
+          case 'set-tab': setTab(btn.dataset.tab); break;
+          case 'set-radar-tab': setRadarTab(btn.dataset.sub); break;
+          case 'set-unit': state.unit = btn.dataset.unit; renderAll(true); break;
+          case 'load-factory': loadFactoryPreset(btn.dataset.preset, false); break;
+          case 'load-factory-modal': loadFactoryPreset(btn.dataset.preset, true); break;
+          case 'open-presets': openPresetsModal(); break;
+          case 'close-presets': closePresetsModal(); break;
+          case 'update-app': handleUpdateApp(); break;
+          case 'save-preset': saveCurrentAsPreset(); break;
+          case 'load-custom-preset': {
+            const found = savedPresets.find((p) => p.id === btn.dataset.id);
+            if (found) {
+              state = sanitizeConfig(JSON.parse(JSON.stringify(found.data)));
+              state.activePreset = 'custom';
+              closePresetsModal();
+              renderAll(true);
+              showToast(`[ PRESET "${found.name}" CARGADO ]`);
+            }
+            break;
+          }
+          case 'update-custom-preset': {
+            const found = savedPresets.find((p) => p.id === btn.dataset.id);
+            if (found) {
+              found.data = sanitizeConfig(JSON.parse(JSON.stringify(state)));
+              found.savedAt = formatNowStamp();
+              persistSavedPresets();
+              renderPresetsModal();
+              showToast(`[ PRESET "${found.name}" ACTUALIZADO ]`);
+            }
+            break;
+          }
+          case 'ask-del-preset': ui.deleteConfirmId = btn.dataset.id; renderPresetsModal(); break;
+          case 'cancel-del-preset': ui.deleteConfirmId = null; renderPresetsModal(); break;
+          case 'confirm-del-preset': {
+            const id = btn.dataset.id;
+            const target = savedPresets.find((p) => p.id === id);
+            savedPresets = savedPresets.filter((p) => p.id !== id);
+            ui.deleteConfirmId = null;
+            persistSavedPresets();
+            renderHeader(cache || computeAll(state));
+            renderPresetsModal();
+            showToast(`[ PRESET "${target ? target.name : ''}" BORRADO ]`);
+            break;
+          }
+          case 'export-json': {
+            const cleanExport = savedPresets.map((p) => ({
+              id: p.id,
+              name: p.name,
+              note: p.note,
+              savedAt: p.savedAt,
+              data: sanitizeConfig(p.data),
+            }));
+            copyTextFallback(JSON.stringify(cleanExport, null, 2), '[ RESPALDO JSON COPIADO ]');
+            break;
+          }
+          case 'toggle-import-json':
+            ui.importJsonOpen = !ui.importJsonOpen;
+            renderPresetsModal();
+            break;
+          case 'confirm-import-json': {
+            const ta = byId('inputImportJson');
+            const raw = ta ? ta.value.trim() : '';
+            if (!raw) { showToast('[ PEGA UN JSON VÁLIDO PRIMERO ]'); break; }
+            try {
+              const arr = JSON.parse(raw);
+              if (!Array.isArray(arr)) throw new Error('Format');
+              let imported = 0;
+              for (const p of arr) {
+                if (p && typeof p.name === 'string' && p.data && typeof p.data === 'object') {
+                  savedPresets.push({
+                    id: 'prs_' + Date.now() + '_' + Math.floor(Math.random() * 10000) + '_' + imported,
+                    name: String(p.name).slice(0, 60),
+                    note: typeof p.note === 'string' ? p.note.slice(0, 90) : '',
+                    savedAt: typeof p.savedAt === 'string' ? p.savedAt : formatNowStamp(),
+                    data: sanitizeConfig(p.data),
+                  });
+                  imported++;
+                }
+              }
+              if (imported === 0) showToast('[ SIN PRESETS VÁLIDOS EN EL JSON ]');
+              else {
+                persistSavedPresets();
+                if (ta) ta.value = '';
+                ui.importJsonOpen = false;
+                renderHeader(cache || computeAll(state));
+                renderPresetsModal();
+                showToast(`[ ${imported} PRESET(S) RESTAURADOS ]`);
+              }
+            } catch (err) {
+              showToast('[ JSON INVÁLIDO — REVISA EL FORMATO ]');
+            }
+            break;
+          }
+          case 'ask-factory-reset': ui.factoryResetConfirm = true; renderPresetsModal(); break;
+          case 'cancel-factory-reset': ui.factoryResetConfirm = false; renderPresetsModal(); break;
+          case 'confirm-factory-reset':
+            safeStorage.remove(STORAGE_AUTOSAVE_KEY);
+            state = createDefaultConfig();
+            ui.factoryResetConfirm = false;
+            closePresetsModal();
+            renderAll(true);
+            showToast('[ RESTABLECIDO A FÁBRICA (14P) ]');
+            break;
+
+          // Tab 1 & 2 selectors
+          case 'panel-step':
+            state.activePreset = 'custom';
+            state.panels = Math.max(1, Math.min(200, state.panels + parseInt(btn.dataset.delta, 10)));
+            state.framesManual = null;
+            renderAll(true);
+            break;
+          case 'panel-preset':
+            state.activePreset = 'custom';
+            state.panels = parseInt(btn.dataset.val, 10);
+            state.framesManual = null;
+            renderAll(true);
+            break;
+          case 'set-bed':
+            state.activePreset = 'custom';
+            state.rows = parseInt(btn.dataset.bed, 10);
+            state.framesManual = null;
+            renderAll(true);
+            break;
+          case 'set-struct-type':
+            state.structType = btn.dataset.struct === 'direct_rail' ? 'direct_rail' : 'multirow';
+            renderAll(true);
+            break;
+          case 'set-clamp-mode':
+            state.clampMode = btn.dataset.mode === 'cross_all' ? 'cross_all' : 'cross_yeti';
+            renderAll(true);
+            break;
+          case 'set-tilt': {
+            const t = btn.dataset.tilt;
+            if (t === 'custom') state.isCustomTilt = true;
+            else { state.isCustomTilt = false; state.tiltDeg = parseFloat(t); }
+            renderAll(true);
+            break;
+          }
+          case 'tilt-step':
+            state.isCustomTilt = true;
+            state.tiltDeg = Math.max(5, Math.min(45, state.tiltDeg + parseFloat(btn.dataset.delta)));
+            renderAll(true);
+            break;
+          case 'set-leg-geom': state.legGeom = btn.dataset.geom; renderAll(true); break;
+          case 'set-leg-mat': state.legMat = btn.dataset.mat; renderAll(true); break;
+          case 'set-elev': state.baseHeightCm = parseFloat(btn.dataset.cm); renderAll(true); break;
+          case 'set-rail-quick': state.railLenCm = parseFloat(btn.dataset.cm); renderAll(true); break;
+          case 'elev-step': {
+            const stepCm = state.unit === 'in' ? 10.16 : 10;
+            state.baseHeightCm = Math.max(0, Math.min(300, state.baseHeightCm + parseInt(btn.dataset.dir, 10) * stepCm));
+            renderAll(true);
+            break;
+          }
+          case 'toggle-acc': {
+            const body = byId(btn.dataset.target);
+            const arr = byId(btn.dataset.arrow);
+            if (body) {
+              const hidden = body.classList.toggle('hidden');
+              if (arr) arr.textContent = hidden ? '▼' : '▲';
+            }
+            break;
+          }
+
+          // Tab 2
+          case 'set-span':
+            state.targetSpanCm = parseFloat(btn.dataset.cm);
+            state.framesManual = null;
+            renderAll(true);
+            break;
+          case 'frames-auto': state.framesManual = null; renderAll(true); break;
+          case 'frames-step': {
+            const curr = cache ? cache.numFrames : 4;
+            state.framesManual = Math.max(2, Math.min(40, curr + parseInt(btn.dataset.delta, 10)));
+            renderAll(true);
+            break;
+          }
+
+          // Tab 3
+          case 'toggle-beep':
+            ui.beepOn = !ui.beepOn;
+            btn.textContent = ui.beepOn ? '🔊 SONIDO CODEC: ON' : '🔇 SONIDO CODEC: OFF';
+            btn.classList.toggle('active', ui.beepOn);
+            break;
+          case 'toggle-compass':
+            if (ui.compassLive) {
+              stopLiveCompass();
+              showToast('[ BRÚJULA DETENIDA — MODO TÁCTIL ]');
+            } else {
+              startLiveCompass();
+            }
+            break;
+
+          // Tab 4
+          case 'watts-step':
+            state.panelWatts = Math.max(100, Math.min(900, state.panelWatts + parseInt(btn.dataset.delta, 10)));
+            renderAll(true);
+            break;
+          case 'watts-preset':
+            state.panelWatts = parseInt(btn.dataset.val, 10);
+            renderAll(true);
+            break;
+          case 'set-inv-type': state.invType = btn.dataset.type; renderAll(true); break;
+          case 'apply-sug-inv':
+            if (cache) {
+              state.centralKw = cache.sugCentralKw;
+              renderAll(true);
+              showToast(`[ INVERSOR ${state.centralKw} kW APLICADO ]`);
+            }
+            break;
+          case 'set-vmax': state.vmaxDc = parseInt(btn.dataset.v, 10); renderAll(true); break;
+          case 'strings-step':
+            state.strings = Math.max(1, Math.min(50, state.strings + parseInt(btn.dataset.delta, 10)));
+            renderAll(true);
+            break;
+          case 'micro-auto': state.microQtyManual = null; renderAll(true); break;
+          case 'micro-step': {
+            const curr = cache ? cache.microQty : 2;
+            state.microQtyManual = Math.max(1, Math.min(100, curr + parseInt(btn.dataset.delta, 10)));
+            renderAll(true);
+            break;
+          }
+          case 'toggle-chk': {
+            const idx = parseInt(btn.dataset.idx, 10);
+            if (!isNaN(idx) && idx >= 0 && idx < state.checklist.length) {
+              state.checklist[idx] = !state.checklist[idx];
+              renderTab4(cache || computeAll(state));
+              autoSaveState();
+            }
+            break;
+          }
+          case 'reset-checklist':
+            state.checklist = CHECKLIST_ITEMS.map(() => false);
+            renderTab4(cache || computeAll(state));
+            autoSaveState();
+            showToast('[ CHECKLIST REINICIADO ]');
+            break;
+
+          // Tab 5
+          case 'bom-step': {
+            const grp = btn.dataset.grp === 'struct' ? state.structDeltas : state.elecDeltas;
+            const k = btn.dataset.k;
+            grp[k] = (grp[k] || 0) + parseInt(btn.dataset.delta, 10);
+            renderTab5(cache || computeAll(state));
+            autoSaveState();
+            break;
+          }
+          case 'reset-bom':
+            state.structDeltas = {};
+            state.elecDeltas = {};
+            renderTab5(cache || computeAll(state));
+            autoSaveState();
+            showToast('[ CANTIDADES RECALCULADAS ]');
+            break;
+          case 'add-extra': {
+            const nEl = byId('inputExtraName');
+            const qEl = byId('inputExtraQty');
+            const name = nEl ? nEl.value.trim() : '';
+            const qty = qEl ? Math.max(1, parseInt(qEl.value, 10) || 1) : 1;
+            if (name) {
+              state.extras.push({ name: name.slice(0, 80), qty });
+              if (nEl) nEl.value = '';
+              if (qEl) qEl.value = '1';
+              renderTab5(cache || computeAll(state));
+              autoSaveState();
+              showToast('[ CONCEPTO AGREGADO ]');
+            }
+            break;
+          }
+          case 'del-extra': {
+            const idx = parseInt(btn.dataset.idx, 10);
+            if (!isNaN(idx)) {
+              state.extras.splice(idx, 1);
+              renderTab5(cache || computeAll(state));
+              autoSaveState();
+            }
+            break;
+          }
+          case 'copy-wa':
+            lastCopiedWaText = buildWhatsAppText(cache || computeAll(state));
+            copyTextFallback(lastCopiedWaText, '[ PEDIDO COPIADO PARA WHATSAPP ]');
+            break;
+          case 'print-pdf':
+            window.print();
+            break;
+        }
+      } catch (err) {
+        console.error('Click error:', err);
+      }
+    }
+
+    function onDocInput(e) {
+      try {
+        const t = e.target;
+        if (!t || !t.id) return;
+        switch (t.id) {
+          case 'inputPanelCount': {
+            const v = parseInt(t.value, 10);
+            if (!isNaN(v) && v >= 1 && v <= 200) {
+              state.activePreset = 'custom';
+              state.panels = v;
+              state.framesManual = null;
+              renderAll(true);
+            }
+            break;
+          }
+          case 'inputCustomTilt': {
+            const v = parseFloat(t.value);
+            if (!isNaN(v) && v >= 5 && v <= 45) { state.isCustomTilt = true; state.tiltDeg = v; renderAll(true); }
+            break;
+          }
+          case 'inputBaseHeight': {
+            const v = parseFloat(t.value);
+            if (!isNaN(v) && v >= 0) { state.baseHeightCm = Math.min(300, fromDisp(v)); renderAll(true); }
+            break;
+          }
+          case 'inputPanelH': {
+            const v = parseFloat(t.value);
+            if (!isNaN(v) && v > 20) { state.panelModel = 'custom'; state.panelH = fromDisp(v); renderAll(true); }
+            break;
+          }
+          case 'inputPanelW': {
+            const v = parseFloat(t.value);
+            if (!isNaN(v) && v > 20) { state.panelModel = 'custom'; state.panelW = fromDisp(v); renderAll(true); }
+            break;
+          }
+          case 'inputRailLen':
+          case 'inputRailLenQuick': {
+            const v = parseFloat(t.value);
+            if (!isNaN(v) && v > 50) { state.railLenCm = Math.max(150, Math.min(750, fromDisp(v))); renderAll(true); }
+            break;
+          }
+          case 'inputClampGap': {
+            const v = parseFloat(t.value);
+            if (!isNaN(v) && v >= 0 && v <= 5) { state.clampGapCm = fromDisp(v); renderAll(true); }
+            break;
+          }
+          case 'inputEndMargin': {
+            const v = parseFloat(t.value);
+            if (!isNaN(v) && v >= 0 && v <= 10) { state.endMarginCm = fromDisp(v); renderAll(true); }
+            break;
+          }
+          case 'sliderSpan':
+            state.targetSpanCm = parseFloat(t.value);
+            state.framesManual = null;
+            renderAll(true);
+            break;
+          case 'inputWatts': {
+            const v = parseInt(t.value, 10);
+            if (!isNaN(v) && v >= 100 && v <= 900) { state.panelWatts = v; renderAll(true); }
+            break;
+          }
+          case 'inputVoc': {
+            const v = parseFloat(t.value);
+            if (!isNaN(v) && v >= 15 && v <= 90) { state.voc = v; renderAll(true); }
+            break;
+          }
+          case 'inputIsc': {
+            const v = parseFloat(t.value);
+            if (!isNaN(v) && v >= 3 && v <= 25) { state.isc = v; renderAll(true); }
+            break;
+          }
+          case 'inputInvBrand':
+            state.invBrand = t.value;
+            renderTab5(cache || computeAll(state));
+            autoSaveState();
+            break;
+          case 'inputVmaxDc': {
+            const v = parseInt(t.value, 10);
+            if (!isNaN(v) && v >= 200 && v <= 1500) { state.vmaxDc = v; renderAll(true); }
+            break;
+          }
+          case 'inputStrings': {
+            const v = parseInt(t.value, 10);
+            if (!isNaN(v) && v >= 1 && v <= 50) { state.strings = v; renderAll(true); }
+            break;
+          }
+          case 'inputMicroQty': {
+            const v = parseInt(t.value, 10);
+            if (!isNaN(v) && v >= 1 && v <= 100) { state.microQtyManual = v; renderAll(true); }
+            break;
+          }
+          case 'inputBusbarA': {
+            const v = parseInt(t.value, 10);
+            if (!isNaN(v) && v >= 50 && v <= 800) { state.busbarA = v; renderAll(true); }
+            break;
+          }
+          case 'inputMainBreakerA': {
+            const v = parseInt(t.value, 10);
+            if (!isNaN(v) && v >= 20 && v <= 600) { state.mainBreakerA = v; renderAll(true); }
+            break;
+          }
+          case 'inputSessionRef':
+            // Session-only reference: NEVER persisted to localStorage, presets, or JSON
+            ui.sessionRef = t.value;
+            break;
+        }
+      } catch (err) {
+        console.error('Input error:', err);
+      }
+    }
+
+    function onDocChange(e) {
+      try {
+        const t = e.target;
+        if (!t || !t.id) return;
+        switch (t.id) {
+          case 'selectPanelModel': {
+            state.panelModel = t.value;
+            const p = PANEL_PRESETS[t.value];
+            if (p) {
+              state.panelH = p.h;
+              state.panelW = p.w;
+              state.voc = p.voc;
+              state.isc = p.isc;
+              state.panelWatts = p.watts;
+            }
+            renderAll(true);
+            break;
+          }
+          case 'selectRailPreset':
+            if (t.value !== 'custom') { state.railLenCm = parseFloat(t.value); renderAll(true); }
+            break;
+          case 'selectSupportMode': state.supportMode = t.value; renderAll(true); break;
+          case 'selectLegMat': state.legMat = t.value; renderAll(true); break;
+          case 'selectCentralKw': state.centralKw = parseFloat(t.value); renderAll(true); break;
+          case 'selectAcGrid': state.acGrid = t.value; renderAll(true); break;
+          case 'selectMicroModel':
+            state.microModel = t.value;
+            state.microQtyManual = null;
+            renderAll(true);
+            break;
+          case 'selectAcGridMicro': state.acGridMicro = t.value; renderAll(true); break;
+        }
+      } catch (err) {
+        console.error('Change error:', err);
+      }
+    }
+
+    function init() {
+      // 1. Register ALL delegated listeners FIRST
+      document.addEventListener('click', onDocClick);
+      document.addEventListener('input', onDocInput);
+      document.addEventListener('change', onDocChange);
+
+      // 2. Bind direct finger-drag on Radar Dial
+      bindRadarDrag();
+
+      // 3. Load saved presets & last auto-saved session (technical params only)
+      loadSavedPresetsList();
+      const restored = loadAutoSavedState();
+
+      // 4. First render
+      renderAll(false);
+
+      // 5. Turn status badge green
+      const pill = byId('sysStatusPill');
+      if (pill) {
+        pill.classList.add('ok');
+        pill.innerHTML = '<span class="sys-dot"></span>SYS OK';
+      }
+      if (restored) showToast('[ ÚLTIMA SESIÓN RESTAURADA ]');
+
+      // 6. Optional PWA Service Worker registration
+      try {
+        if (window.location && window.location.protocol === 'https:' && 'serviceWorker' in navigator) {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        }
+      } catch (e) {}
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', init);
+    } else {
+      init();
+    }
+  })();
+  </script>
+</body>
+</html>
